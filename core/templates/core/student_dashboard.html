@@ -1,0 +1,175 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+
+<div class="container">
+
+    <div class="dashboard-header">
+        <div>
+            <h1>Welcome, {{ request.user.username }}</h1>
+            <p>Your practice performance and learning progress.</p>
+        </div>
+
+        <a href="{% url 'practice_setup' %}" class="button primary">
+            Start Practising
+        </a>
+    </div>
+
+    <section class="dashboard-stats">
+
+        <div class="stat-card">
+            <strong>{{ completed_attempts }}</strong>
+            <span>Completed Attempts</span>
+        </div>
+
+        <div class="stat-card">
+            <strong>{{ questions_practised }}</strong>
+            <span>Questions Practised</span>
+        </div>
+
+        <div class="stat-card">
+            <strong>{{ correct_answers }}</strong>
+            <span>Correct Answers</span>
+        </div>
+
+        <div class="stat-card">
+            <strong>{{ accuracy }}%</strong>
+            <span>Overall Accuracy</span>
+        </div>
+
+    </section>
+
+    <section class="dashboard-section">
+
+        <div class="section-header">
+            <div>
+                <h2>Practice History</h2>
+                <p>Review your completed practice sessions.</p>
+            </div>
+
+            <a href="{% url 'practice_setup' %}" class="button secondary">
+                New Practice
+            </a>
+        </div>
+
+        {% if practice_history %}
+
+            <div class="table-wrapper">
+                <table class="practice-history-table">
+
+                    <thead>
+                        <tr>
+                            <th>Type</th>
+                            <th>Subject</th>
+                            <th>Topic</th>
+                            <th>Subtopic</th>
+                            <th>Score</th>
+                            <th>Incorrect</th>
+                            <th>Unanswered</th>
+                            <th>Accuracy</th>
+                            <th>Completed</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for attempt in practice_history %}
+                            <tr>
+                                <td>{{ attempt.mode|title }}</td>
+
+                                <td>
+                                    {% if attempt.subject %}
+                                        {{ attempt.subject.name }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if attempt.topic %}
+                                        {{ attempt.topic.name }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if attempt.subtopic %}
+                                        {{ attempt.subtopic.name }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+
+                                <td>{{ attempt.score }}%</td>
+                                <td>{{ attempt.incorrect_count }}</td>
+                                <td>{{ attempt.unanswered_count }}</td>
+                                <td>{{ attempt.accuracy }}%</td>
+
+                                <td>
+                                    {% if attempt.submitted_at %}
+                                        {{ attempt.submitted_at|date:"M d, Y H:i" }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+                <h3>No practice history yet</h3>
+
+                <p>
+                    Complete your first practice session and your
+                    performance will appear here.
+                </p>
+
+                <a href="{% url 'practice_setup' %}" class="button primary">
+                    Start Your First Practice
+                </a>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    <section class="dashboard-section">
+
+        <div class="section-header">
+            <div>
+                <h2>Continue Learning</h2>
+                <p>
+                    Keep practising consistently to improve your
+                    performance.
+                </p>
+            </div>
+        </div>
+
+        <div class="dashboard-actions">
+
+            <a href="{% url 'practice_setup' %}" class="dashboard-action-card">
+                <h3>Practice Questions</h3>
+                <p>
+                    Choose a subject, topic, difficulty and question source.
+                </p>
+            </a>
+
+            <a href="{% url 'practice_setup' %}" class="dashboard-action-card">
+                <h3>Take an Exam</h3>
+                <p>
+                    Start a timed normal exam and test your readiness.
+                </p>
+            </a>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}
