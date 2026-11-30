@@ -4,38 +4,37 @@ from django.db import models
 
 
 class Category(models.Model):
-    name = models.CharField(max_length=100)
+    name = models.CharField(
+        max_length=100,
+        unique=True,
+    )
+
+    code = models.CharField(
+        max_length=50,
+        unique=True,
+    )
 
     class Meta:
-        constraints = [
-            models.UniqueConstraint(
-                fields=["name"],
-                name="unique_category_name"
-            )
-        ]
+        ordering = ["name"]
 
     def __str__(self):
         return self.name
 
 
 class Subject(models.Model):
-    name = models.CharField(max_length=100)
-
     category = models.ForeignKey(
         Category,
-        on_delete=models.CASCADE,
-        null=True,
-        blank=True,
-        related_name="subjects"
+        on_delete=models.PROTECT,
+        related_name="subjects",
+    )
+
+    name = models.CharField(
+        max_length=100,
+        unique=True,
     )
 
     class Meta:
-        constraints = [
-            models.UniqueConstraint(
-                fields=["category", "name"],
-                name="unique_subject_per_category"
-            )
-        ]
+        ordering = ["name"]
 
     def __str__(self):
         return self.name
@@ -44,94 +43,81 @@ class Subject(models.Model):
 class SyllabusVersion(models.Model):
     subject = models.ForeignKey(
         Subject,
-        on_delete=models.CASCADE,
-        related_name="syllabus_versions"
+        on_delete=models.PROTECT,
+        related_name="syllabus_versions",
     )
 
     year = models.PositiveIntegerField()
 
     class Meta:
+        ordering = ["-year"]
         constraints = [
             models.UniqueConstraint(
                 fields=["subject", "year"],
-                name="unique_syllabus_year_per_subject"
+                name="unique_subject_syllabus_year",
             )
         ]
-        ordering = ["-year"]
 
     def __str__(self):
-        return f"{self.subject.name} — {self.year} Syllabus"
+        return f"{self.subject.name} - {self.year}"
 
 
 class Topic(models.Model):
-    syllabus_version = models.ForeignKey(
-        SyllabusVersion,
-        on_delete=models.CASCADE,
-        related_name="topics"
+    subject = models.ForeignKey(
+        Subject,
+        on_delete=models.PROTECT,
+        related_name="topics",
     )
 
-    name = models.CharField(max_length=100)
+    name = models.CharField(
+        max_length=200,
+    )
 
     class Meta:
+        ordering = [
+            "subject__name",
+            "name",
+        ]
         constraints = [
             models.UniqueConstraint(
-                fields=["syllabus_version", "name"],
-                name="unique_topic_per_syllabus"
+                fields=["subject", "name"],
+                name="unique_topic_per_subject",
             )
         ]
 
     def __str__(self):
-        return self.name
+        return f"{self.subject.name} - {self.name}"
 
 
 class Subtopic(models.Model):
     topic = models.ForeignKey(
         Topic,
         on_delete=models.PROTECT,
-        related_name="subtopics"
+        related_name="subtopics",
     )
 
-    name = models.CharField(max_length=100)
+    name = models.CharField(
+        max_length=200,
+    )
 
     class Meta:
+        ordering = [
+            "topic__subject__name",
+            "topic__name",
+            "name",
+        ]
         constraints = [
             models.UniqueConstraint(
                 fields=["topic", "name"],
-                name="unique_subtopic_per_topic"
+                name="unique_subtopic_per_topic",
             )
         ]
 
     def __str__(self):
-        return self.name
+        return f"{self.topic.name} - {self.name}"
 
 
 class Question(models.Model):
-    subtopic = models.ForeignKey(
-        Subtopic,
-        on_delete=models.PROTECT,
-        related_name="questions"
-    )
-
-    text = models.TextField()
-
-    option_a = models.CharField(max_length=500)
-    option_b = models.CharField(max_length=500)
-    option_c = models.CharField(max_length=500)
-    option_d = models.CharField(max_length=500)
-
-    CORRECT_OPTION_CHOICES = [
-        ("A", "A"),
-        ("B", "B"),
-        ("C", "C"),
-        ("D", "D"),
-    ]
-
-    correct_option = models.CharField(
-        max_length=1,
-        choices=CORRECT_OPTION_CHOICES
-    )
-
-    explanation = models.TextField(blank=True)
 
     DIFFICULTY_CHOICES = [
         ("easy", "Easy"),
@@ -139,27 +125,10 @@ class Question(models.Model):
         ("hard", "Hard"),
     ]
 
-    difficulty = models.CharField(
-        max_length=10,
-        choices=DIFFICULTY_CHOICES,
-        default="medium"
-    )
-
     SOURCE_TYPE_CHOICES = [
         ("past_question", "Past Question"),
         ("model_question", "Model Question"),
     ]
-
-    source_type = models.CharField(
-        max_length=20,
-        choices=SOURCE_TYPE_CHOICES,
-        default="model_question"
-    )
-
-    source_year = models.PositiveIntegerField(
-        null=True,
-        blank=True
-    )
 
     STATUS_CHOICES = [
         ("draft", "Draft"),
@@ -168,56 +137,113 @@ class Question(models.Model):
         ("archived", "Archived"),
     ]
 
+    OPTION_CHOICES = [
+        ("A", "A"),
+        ("B", "B"),
+        ("C", "C"),
+        ("D", "D"),
+    ]
+
+    subtopic = models.ForeignKey(
+        Subtopic,
+        on_delete=models.PROTECT,
+        related_name="questions",
+    )
+
+    text = models.TextField()
+
+    option_a = models.TextField()
+
+    option_b = models.TextField()
+
+    option_c = models.TextField()
+
+    option_d = models.TextField()
+
+    correct_option = models.CharField(
+        max_length=1,
+        choices=OPTION_CHOICES,
+    )
+
+    explanation = models.TextField(
+        blank=True,
+    )
+
+    difficulty = models.CharField(
+        max_length=20,
+        choices=DIFFICULTY_CHOICES,
+        default="medium",
+    )
+
+    source_type = models.CharField(
+        max_length=30,
+        choices=SOURCE_TYPE_CHOICES,
+        default="model_question",
+    )
+
+    source_year = models.PositiveIntegerField(
+        null=True,
+        blank=True,
+    )
+
     status = models.CharField(
         max_length=20,
         choices=STATUS_CHOICES,
-        default="draft"
+        default="draft",
     )
 
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+    )
+
+    updated_at = models.DateTimeField(
+        auto_now=True,
+    )
+
+    class Meta:
+        ordering = ["-created_at"]
 
     def clean(self):
-        super().clean()
-
         errors = {}
 
-        if not self.text or not self.text.strip():
-            errors["text"] = "Question text cannot be empty."
+        if not self.text.strip():
+            errors["text"] = "Question text is required."
 
-        options = {
-            "option_a": self.option_a,
-            "option_b": self.option_b,
-            "option_c": self.option_c,
-            "option_d": self.option_d,
-        }
+        option_fields = [
+            "option_a",
+            "option_b",
+            "option_c",
+            "option_d",
+        ]
 
-        for field, value in options.items():
+        for field_name in option_fields:
+            value = getattr(self, field_name, "")
+
             if not value or not value.strip():
-                errors[field] = (
-                    "All four answer options are required."
-                )
+                errors[field_name] = "This option is required."
 
         if self.source_type == "past_question":
-            if not self.source_year:
+
+            if self.source_year is None:
                 errors["source_year"] = (
                     "Past questions must have a source year."
                 )
+
             elif self.source_year < 1900:
                 errors["source_year"] = (
                     "Source year must be 1900 or later."
                 )
 
-        elif (
-            self.source_type == "model_question"
-            and self.source_year is not None
-        ):
-            errors["source_year"] = (
-                "Model questions cannot have a source year."
-            )
+        elif self.source_type == "model_question":
+
+            if self.source_year is not None:
+                errors["source_year"] = (
+                    "Model questions cannot have a source year."
+                )
 
         if self.status == "published":
-            if not self.explanation or not self.explanation.strip():
+
+            if not self.explanation.strip():
                 errors["explanation"] = (
                     "Published questions must have an explanation."
                 )
@@ -225,12 +251,24 @@ class Question(models.Model):
         if errors:
             raise ValidationError(errors)
 
+    def get_option_text(self, option):
+        option_map = {
+            "A": self.option_a,
+            "B": self.option_b,
+            "C": self.option_c,
+            "D": self.option_d,
+        }
+
+        return option_map.get(option, "")
+
     def __str__(self):
         return self.text[:80]
 
 
 class ExamYear(models.Model):
-    year = models.PositiveIntegerField(unique=True)
+    year = models.PositiveIntegerField(
+        unique=True,
+    )
 
     class Meta:
         ordering = ["-year"]
@@ -243,7 +281,7 @@ class StudentProfile(models.Model):
     user = models.OneToOneField(
         User,
         on_delete=models.CASCADE,
-        related_name="student_profile"
+        related_name="student_profile",
     )
 
     exam_year = models.ForeignKey(
@@ -255,59 +293,20 @@ class StudentProfile(models.Model):
     )
 
     def __str__(self):
-        if self.exam_year:
-            return (
-                f"{self.user.username} — "
-                f"JAMB {self.exam_year.year}"
-            )
-
-        return f"{self.user.username} — No exam year selected"
-
-
-class PracticeAttempt(models.Model):
-    student = models.ForeignKey(
-        StudentProfile,
-        on_delete=models.CASCADE,
-        related_name="practice_attempts",
-    )
-
-    subtopic = models.ForeignKey(
-        Subtopic,
-        on_delete=models.PROTECT,
-        related_name="practice_attempts",
-    )
-
-    started_at = models.DateTimeField(auto_now_add=True)
-
-    submitted_at = models.DateTimeField(
-        null=True,
-        blank=True,
-    )
-
-    score = models.PositiveIntegerField(
-        null=True,
-        blank=True,
-    )
-
-    total_questions = models.PositiveIntegerField()
-
-    def __str__(self):
-        return (
-            f"{self.student.user.username} - "
-            f"{self.subtopic.name}"
-        )
+        return self.user.username
 
 
 class PracticeSession(models.Model):
+
     MODE_CHOICES = [
-        ("practice", "Practice"),
-        ("normal_exam", "Normal Exam"),
+        ("practice", "Practice Mode"),
+        ("normal_exam", "Normal Exam Mode"),
     ]
 
-    SOURCE_TYPE_CHOICES = [
+    SOURCE_CHOICES = [
         ("all", "All Questions"),
-        ("past_question", "Past Questions"),
-        ("model_question", "Model Questions"),
+        ("past", "Past Questions"),
+        ("model", "Model Questions"),
     ]
 
     ORDER_CHOICES = [
@@ -321,8 +320,14 @@ class PracticeSession(models.Model):
         ("abandoned", "Abandoned"),
     ]
 
+    DIFFICULTY_CHOICES = [
+        ("easy", "Easy"),
+        ("medium", "Medium"),
+        ("hard", "Hard"),
+    ]
+
     student = models.ForeignKey(
-        StudentProfile,
+        User,
         on_delete=models.CASCADE,
         related_name="practice_sessions",
     )
@@ -335,39 +340,39 @@ class PracticeSession(models.Model):
         blank=True,
     )
 
+    subject = models.ForeignKey(
+        Subject,
+        on_delete=models.PROTECT,
+        related_name="practice_sessions",
+        null=True,
+        blank=True,
+    )
+
+    topic = models.ForeignKey(
+        Topic,
+        on_delete=models.PROTECT,
+        related_name="practice_sessions",
+        null=True,
+        blank=True,
+    )
+
+    subtopic = models.ForeignKey(
+        Subtopic,
+        on_delete=models.PROTECT,
+        related_name="practice_sessions",
+        null=True,
+        blank=True,
+    )
+
     mode = models.CharField(
         max_length=20,
         choices=MODE_CHOICES,
         default="practice",
     )
 
-    subject = models.ForeignKey(
-        Subject,
-        on_delete=models.PROTECT,
-        null=True,
-        blank=True,
-        related_name="practice_sessions",
-    )
-
-    topic = models.ForeignKey(
-        Topic,
-        on_delete=models.PROTECT,
-        null=True,
-        blank=True,
-        related_name="practice_sessions",
-    )
-
-    subtopic = models.ForeignKey(
-        Subtopic,
-        on_delete=models.PROTECT,
-        null=True,
-        blank=True,
-        related_name="practice_sessions",
-    )
-
     source_type = models.CharField(
         max_length=20,
-        choices=SOURCE_TYPE_CHOICES,
+        choices=SOURCE_CHOICES,
         default="all",
     )
 
@@ -377,18 +382,20 @@ class PracticeSession(models.Model):
     )
 
     difficulty = models.CharField(
-        max_length=10,
-        choices=Question.DIFFICULTY_CHOICES,
+        max_length=20,
+        choices=DIFFICULTY_CHOICES,
         null=True,
         blank=True,
     )
 
-    question_count = models.PositiveIntegerField()
+    question_count = models.PositiveIntegerField(
+        default=0,
+    )
 
     order_mode = models.CharField(
         max_length=20,
         choices=ORDER_CHOICES,
-        default="random",
+        default="sequential",
     )
 
     duration_minutes = models.PositiveIntegerField(
@@ -401,13 +408,9 @@ class PracticeSession(models.Model):
         blank=True,
     )
 
-    status = models.CharField(
-        max_length=20,
-        choices=STATUS_CHOICES,
-        default="in_progress",
+    started_at = models.DateTimeField(
+        auto_now_add=True,
     )
-
-    started_at = models.DateTimeField(auto_now_add=True)
 
     submitted_at = models.DateTimeField(
         null=True,
@@ -415,8 +418,25 @@ class PracticeSession(models.Model):
     )
 
     score = models.PositiveIntegerField(
-        null=True,
-        blank=True,
+        default=0,
+    )
+
+    correct_count = models.PositiveIntegerField(
+        default=0,
+    )
+
+    incorrect_count = models.PositiveIntegerField(
+        default=0,
+    )
+
+    unanswered_count = models.PositiveIntegerField(
+        default=0,
+    )
+
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default="in_progress",
     )
 
     class Meta:
@@ -424,13 +444,21 @@ class PracticeSession(models.Model):
 
     def __str__(self):
         return (
-            f"{self.student.user.username} - "
+            f"{self.student.username} - "
             f"{self.mode} - "
-            f"{self.started_at:%Y-%m-%d %H:%M}"
+            f"{self.id}"
         )
 
 
 class PracticeSessionQuestion(models.Model):
+
+    OPTION_CHOICES = [
+        ("A", "A"),
+        ("B", "B"),
+        ("C", "C"),
+        ("D", "D"),
+    ]
+
     session = models.ForeignKey(
         PracticeSession,
         on_delete=models.CASCADE,
@@ -447,7 +475,7 @@ class PracticeSessionQuestion(models.Model):
 
     selected_option = models.CharField(
         max_length=1,
-        choices=Question.CORRECT_OPTION_CHOICES,
+        choices=OPTION_CHOICES,
         null=True,
         blank=True,
     )
@@ -467,17 +495,60 @@ class PracticeSessionQuestion(models.Model):
 
         constraints = [
             models.UniqueConstraint(
-                fields=["session", "question"],
+                fields=[
+                    "session",
+                    "question",
+                ],
                 name="unique_question_per_practice_session",
             ),
             models.UniqueConstraint(
-                fields=["session", "position"],
+                fields=[
+                    "session",
+                    "position",
+                ],
                 name="unique_position_per_practice_session",
             ),
         ]
 
     def __str__(self):
         return (
-            f"{self.session.student.user.username} - "
-            f"Question {self.position + 1}"
+            f"Session {self.session_id} - "
+            f"Question {self.position}"
+        )
+
+
+class QuestionBookmark(models.Model):
+    student = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="question_bookmarks",
+    )
+
+    question = models.ForeignKey(
+        Question,
+        on_delete=models.CASCADE,
+        related_name="bookmarks",
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+    )
+
+    class Meta:
+        ordering = ["-created_at"]
+
+        constraints = [
+            models.UniqueConstraint(
+                fields=[
+                    "student",
+                    "question",
+                ],
+                name="unique_student_question_bookmark",
+            )
+        ]
+
+    def __str__(self):
+        return (
+            f"{self.student.username} - "
+            f"Question {self.question_id}"
         )

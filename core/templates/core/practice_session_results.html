@@ -1,102 +1,344 @@
 {% extends "core/base.html" %}
 
 {% block content %}
+
 <div class="container">
-    <h1>Session Results</h1>
 
-    <p>
-        {% if session.mode == "normal_exam" %}
-            Normal Exam
-        {% else %}
-            Practice Mode
-        {% endif %}
-    </p>
+    <div class="results-header">
 
-    {% if session.subject %}
-        <p>Subject: {{ session.subject.name }}</p>
-    {% endif %}
-
-    {% if session.topic %}
-        <p>Topic: {{ session.topic.name }}</p>
-    {% endif %}
-
-    {% if session.exam_year %}
-        <p>Exam year: {{ session.exam_year.year }}</p>
-    {% endif %}
-
-    <section class="results-summary">
-        <h2>Your Performance</h2>
+        <h1>Exam Results</h1>
 
         <p>
-            Score:
-            <strong>{{ score }} / {{ total_questions }}</strong>
+            Your {{ session.mode|title }} has been completed.
         </p>
 
-        <p>
-            Accuracy:
+    </div>
+
+
+    <div class="results-summary">
+
+        <div class="result-card">
+            <strong>{{ session.score }}%</strong>
+            <span>Score</span>
+        </div>
+
+        <div class="result-card">
+            <strong>{{ session.correct_count }}</strong>
+            <span>Correct</span>
+        </div>
+
+        <div class="result-card">
+            <strong>{{ session.incorrect_count }}</strong>
+            <span>Incorrect</span>
+        </div>
+
+        <div class="result-card">
+            <strong>{{ session.unanswered_count }}</strong>
+            <span>Unanswered</span>
+        </div>
+
+        <div class="result-card">
             <strong>{{ accuracy }}%</strong>
-        </p>
+            <span>Accuracy</span>
+        </div>
 
-        <p>Correct: {{ correct_count }}</p>
-        <p>Incorrect: {{ incorrect_count }}</p>
-        <p>Unanswered: {{ unanswered }}</p>
+    </div>
+
+
+    <div class="results-actions">
+
+        <a
+            href="{% url 'practice_setup' %}"
+            class="button primary"
+        >
+            Practise Again
+        </a>
+
+        <a
+            href="{% url 'student_dashboard' %}"
+            class="button secondary"
+        >
+            Dashboard
+        </a>
+
+    </div>
+
+
+    <section class="review-section">
+
+        <h2>Review Questions</h2>
+
+        {% for item in session_questions %}
+
+            <article class="review-card">
+
+                <div class="review-header">
+
+                    <div>
+
+                        <strong>
+                            Question {{ item.position }}
+                        </strong>
+
+                    </div>
+
+
+                    <div>
+
+                        {% if item.selected_option %}
+
+                            {% if item.is_correct %}
+
+                                <span class="result-correct">
+                                    Correct
+                                </span>
+
+                            {% else %}
+
+                                <span class="result-incorrect">
+                                    Incorrect
+                                </span>
+
+                            {% endif %}
+
+                        {% else %}
+
+                            <span class="result-unanswered">
+                                Unanswered
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+
+                <div class="review-question">
+
+                    {{ item.question.text|linebreaks }}
+
+                </div>
+
+
+                <div class="review-options">
+
+                    <div
+                        class="
+                            review-option
+                            {% if item.question.correct_option == 'A' %}
+                                correct-option
+                            {% elif item.selected_option == 'A' %}
+                                selected-wrong-option
+                            {% endif %}
+                        "
+                    >
+
+                        <strong>A.</strong>
+
+                        <span>
+                            {{ item.question.option_a }}
+                        </span>
+
+                    </div>
+
+
+                    <div
+                        class="
+                            review-option
+                            {% if item.question.correct_option == 'B' %}
+                                correct-option
+                            {% elif item.selected_option == 'B' %}
+                                selected-wrong-option
+                            {% endif %}
+                        "
+                    >
+
+                        <strong>B.</strong>
+
+                        <span>
+                            {{ item.question.option_b }}
+                        </span>
+
+                    </div>
+
+
+                    <div
+                        class="
+                            review-option
+                            {% if item.question.correct_option == 'C' %}
+                                correct-option
+                            {% elif item.selected_option == 'C' %}
+                                selected-wrong-option
+                            {% endif %}
+                        "
+                    >
+
+                        <strong>C.</strong>
+
+                        <span>
+                            {{ item.question.option_c }}
+                        </span>
+
+                    </div>
+
+
+                    <div
+                        class="
+                            review-option
+                            {% if item.question.correct_option == 'D' %}
+                                correct-option
+                            {% elif item.selected_option == 'D' %}
+                                selected-wrong-option
+                            {% endif %}
+                        "
+                    >
+
+                        <strong>D.</strong>
+
+                        <span>
+                            {{ item.question.option_d }}
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <div class="review-answer-summary">
+
+                    <p>
+
+                        <strong>Your answer:</strong>
+
+                        {% if item.selected_option %}
+
+                            {{ item.selected_option }}
+
+                        {% else %}
+
+                            Not answered
+
+                        {% endif %}
+
+                    </p>
+
+
+                    <p>
+
+                        <strong>Correct answer:</strong>
+
+                        {{ item.question.correct_option }}
+
+                    </p>
+
+                </div>
+
+
+                {% if item.question.explanation %}
+
+                    <div class="explanation">
+
+                        <h3>Explanation</h3>
+
+                        <p>
+                            {{ item.question.explanation|linebreaks }}
+                        </p>
+
+                    </div>
+
+                {% endif %}
+
+
+                <div class="review-bookmark">
+
+                    {% if item.question.id in bookmarked_question_ids %}
+
+                        <form
+                            method="post"
+                            action="{% url 'toggle_bookmark' item.question.id %}"
+                        >
+
+                            {% csrf_token %}
+
+                            <input
+                                type="hidden"
+                                name="next"
+                                value="{{ request.path }}"
+                            >
+
+                            <button
+                                type="submit"
+                                class="bookmark-button"
+                            >
+                                Remove Bookmark
+                            </button>
+
+                        </form>
+
+                    {% else %}
+
+                        <form
+                            method="post"
+                            action="{% url 'toggle_bookmark' item.question.id %}"
+                        >
+
+                            {% csrf_token %}
+
+                            <input
+                                type="hidden"
+                                name="next"
+                                value="{{ request.path }}"
+                            >
+
+                            <button
+                                type="submit"
+                                class="bookmark-button"
+                            >
+                                Bookmark Question
+                            </button>
+
+                        </form>
+
+                    {% endif %}
+
+                </div>
+
+            </article>
+
+        {% empty %}
+
+            <div class="empty-state">
+
+                <p>
+                    No questions are available for review.
+                </p>
+
+            </div>
+
+        {% endfor %}
+
     </section>
 
-    <hr>
 
-    <h2>Question Review</h2>
+    <div class="results-bottom-actions">
 
-    {% for result in results %}
-        <article class="question-result">
-            <h3>
-                Question {{ result.position }}
-            </h3>
+        <a
+            href="{% url 'practice_setup' %}"
+            class="button primary"
+        >
+            Start New Practice
+        </a>
 
-            <p>{{ result.question.text }}</p>
+        <a
+            href="{% url 'student_dashboard' %}"
+            class="button secondary"
+        >
+            Return to Dashboard
+        </a>
 
-            <p>
-                Your answer:
-                {% if result.selected_option %}
-                    {{ result.selected_option }}.
-                    {{ result.selected_text }}
-                {% else %}
-                    Not answered
-                {% endif %}
-            </p>
+    </div>
 
-            <p>
-                Correct answer:
-                {{ result.correct_option }}.
-                {{ result.correct_text }}
-            </p>
-
-            {% if result.status == "correct" %}
-                <p>Result: Correct</p>
-            {% elif result.status == "incorrect" %}
-                <p>Result: Incorrect</p>
-            {% else %}
-                <p>Result: Unanswered</p>
-            {% endif %}
-
-            {% if result.explanation %}
-                <div>
-                    <strong>Explanation:</strong>
-                    <p>{{ result.explanation }}</p>
-                </div>
-            {% endif %}
-        </article>
-
-        <hr>
-    {% empty %}
-        <p>No questions were recorded for this session.</p>
-    {% endfor %}
-
-    <a href="{% url 'practice_setup' %}">
-        Start Another Session
-    </a>
-
-    <a href="{% url 'student_dashboard' %}">
-        Return to Dashboard
-    </a>
 </div>
+
 {% endblock %}

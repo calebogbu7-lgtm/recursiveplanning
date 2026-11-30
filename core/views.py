@@ -1,774 +1,479 @@
-from datetime import timedelta
-
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
-from django.contrib.auth.models import User
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.models import User
 from django.db import transaction
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
 from .forms import (
-    PracticeSelectionForm,
+    StudentLoginForm,
     StudentRegistrationForm,
+    PracticeSelectionForm,
 )
-
 from .models import (
-    PracticeAttempt,
+    ExamYear,
     PracticeSession,
     PracticeSessionQuestion,
-    Question,
+    QuestionBookmark,
     StudentProfile,
-    Subject,
-    Subtopic,
-    Topic,
+)
+from .services.question_selector import (
+    build_session_questions,
+    select_questions,
 )
 
-from .services.question_selector import select_questions
 
-
-# =========================================================
-# HOME
-# =========================================================
-
-def home(request):
-    return render(request, "core/home.html")
-
-
-# =========================================================
-# STUDENT REGISTRATION
-# =========================================================
-
-def register(request):
-    if request.user.is_authenticated:
-        return redirect("student_dashboard")
-
-    if request.method == "POST":
-        form = StudentRegistrationForm(request.POST)
-
-        if form.is_valid():
-            form.save()
-
-            messages.success(
-                request,
-                "Your account has been created successfully. You can now log in.",
-            )
-
-            return redirect("student_login")
-    else:
-        form = StudentRegistrationForm()
-
-    return render(
-        request,
-        "core/register.html",
-        {"form": form},
+def get_profile(user):
+    profile, _ = StudentProfile.objects.get_or_create(
+        user=user
     )
 
+    return profile
 
-# =========================================================
-# STUDENT LOGIN
-# =========================================================
+
+def home(request):
+    return render(
+        request,
+        "core/home.html",
+    )
+
 
 def student_login(request):
     if request.user.is_authenticated:
         return redirect("student_dashboard")
 
     if request.method == "POST":
-        identifier = request.POST.get("identifier", "").strip()
-        password = request.POST.get("password", "")
 
-        # Allow login with either username or email.
-        user = None
+        form = StudentLoginForm(
+            request,
+            data=request.POST,
+        )
 
-        if "@" in identifier:
-            matching_users = User.objects.filter(email__iexact=identifier)
+        if form.is_valid():
 
-            if matching_users.count() == 1:
-                user = authenticate(
-                    request,
-                    username=matching_users.first().username,
-                    password=password,
-                )
-        else:
-            user = authenticate(
+            user = form.get_user()
+
+            login(
                 request,
-                username=identifier,
-                password=password,
+                user,
             )
 
-        if user is not None:
-            login(request, user)
             return redirect("student_dashboard")
 
-        messages.error(request, "Invalid username/email or password.")
+    else:
 
-    return render(request, "core/login.html")
+        form = StudentLoginForm()
 
-# =========================================================
-# STUDENT LOGOUT
-# =========================================================
+    return render(
+        request,
+        "core/student_login.html",
+        {
+            "form": form,
+        },
+    )
+
 
 @login_required(login_url="student_login")
 def student_logout(request):
+
     if request.method == "POST":
+
         logout(request)
 
-        messages.success(
-            request,
-            "You have been logged out successfully.",
+        return redirect("home")
+
+    return redirect("home")
+
+
+def register(request):
+
+    if request.user.is_authenticated:
+        return redirect("student_dashboard")
+
+    if request.method == "POST":
+
+        form = StudentRegistrationForm(
+            request.POST
         )
 
-        return redirect("student_login")
+        if form.is_valid():
 
-    return redirect("student_dashboard")
+            with transaction.atomic():
 
+                user = form.save()
 
-# =========================================================
-# STUDENT DASHBOARD
-# =========================================================
+                StudentProfile.objects.create(
+                    user=user,
+                    exam_year=form.cleaned_data.get(
+                        "exam_year"
+                    ),
+                )
+
+            login(
+                request,
+                user,
+            )
+
+            return redirect("student_dashboard")
+
+    else:
+
+        form = StudentRegistrationForm()
+
+    return render(
+        request,
+        "core/register.html",
+        {
+            "form": form,
+        },
+    )
+
 
 @login_required(login_url="student_login")
 def student_dashboard(request):
-    profile = get_object_or_404(
-        StudentProfile,
-        user=request.user,
+
+    profile = get_profile(
+        request.user
     )
 
-    # -----------------------------------------------------
-    # Completed subtopic practice attempts
-    #
-    # These records are created when a PracticeSession has
-    # a selected subtopic. Their sessions are excluded from
-    # the general-session query below to prevent duplicates.
-    # -----------------------------------------------------
-
-    attempts = list(
-        PracticeAttempt.objects.filter(
-            student=profile,
-            submitted_at__isnull=False,
-        )
-        .select_related(
-            "subtopic",
-            "subtopic__topic",
-            "subtopic__topic__syllabus_version",
-            "subtopic__topic__syllabus_version__subject",
-        )
-        .order_by(
-            "-submitted_at",
-            "-started_at",
-        )
-    )
-
-    # -----------------------------------------------------
-    # Completed general practice and Normal Exam sessions
-    #
-    # Subtopic sessions are represented by PracticeAttempt.
-    # -----------------------------------------------------
-
-    sessions = list(
-        PracticeSession.objects.filter(
-            student=profile,
-            subtopic__isnull=True,
+    sessions = (
+        PracticeSession.objects
+        .filter(
+            student=request.user,
             status="submitted",
         )
         .select_related(
             "subject",
             "topic",
-        )
-        .prefetch_related(
-            "session_questions__question__subtopic__topic__syllabus_version__subject",
+            "subtopic",
         )
         .order_by(
-            "-submitted_at",
-            "-started_at",
+            "-submitted_at"
         )
     )
 
-    # -----------------------------------------------------
-    # Overall performance totals
-    # -----------------------------------------------------
+    completed_attempts = sessions.count()
 
-    total_questions = 0
-    total_correct = 0
-    total_incorrect = 0
-    total_unanswered = 0
+    questions_practised = sum(
+        session.question_count
+        for session in sessions
+    )
 
-    # -----------------------------------------------------
-    # Performance groups
-    # -----------------------------------------------------
+    correct_answers = sum(
+        session.correct_count
+        for session in sessions
+    )
 
-    subject_groups = {}
-    topic_groups = {}
+    total_answered = sum(
+        session.correct_count
+        + session.incorrect_count
+        for session in sessions
+    )
 
-    def update_group(
-        group,
-        key,
-        name,
-        questions,
-        correct,
-        incorrect,
-        unanswered,
-        subject_name=None,
-    ):
-        if key not in group:
-            group[key] = {
-                "name": name,
-                "attempts": 0,
-                "questions": 0,
-                "correct": 0,
-                "incorrect": 0,
-                "unanswered": 0,
-            }
-
-            if subject_name is not None:
-                group[key]["subject"] = subject_name
-
-        group[key]["attempts"] += 1
-        group[key]["questions"] += questions
-        group[key]["correct"] += correct
-        group[key]["incorrect"] += incorrect
-        group[key]["unanswered"] += unanswered
-
-    # -----------------------------------------------------
-    # Practice history
-    # -----------------------------------------------------
+    if total_answered:
+        accuracy = round(
+            (
+                correct_answers
+                / total_answered
+            )
+            * 100
+        )
+    else:
+        accuracy = 0
 
     practice_history = []
 
-    # =====================================================
-    # PROCESS SUBTOPIC PRACTICE ATTEMPTS
-    # =====================================================
-
-    for attempt in attempts:
-        total = attempt.total_questions or 0
-        correct = attempt.score or 0
-        incorrect = attempt.incorrect_questions or 0
-        unanswered = attempt.unanswered_questions or 0
-
-        total_questions += total
-        total_correct += correct
-        total_incorrect += incorrect
-        total_unanswered += unanswered
-
-        subtopic = attempt.subtopic
-        topic = subtopic.topic
-        subject = topic.syllabus_version.subject
-
-        # Subject performance
-        update_group(
-            group=subject_groups,
-            key=subject.id,
-            name=subject.name,
-            questions=total,
-            correct=correct,
-            incorrect=incorrect,
-            unanswered=unanswered,
-        )
-
-        # Topic performance
-        update_group(
-            group=topic_groups,
-            key=(subject.id, topic.id),
-            name=topic.name,
-            questions=total,
-            correct=correct,
-            incorrect=incorrect,
-            unanswered=unanswered,
-            subject_name=subject.name,
-        )
-
-        attempt_accuracy = (
-            round((correct / total) * 100, 1)
-            if total
-            else None
-        )
-
-        practice_history.append({
-            "type": "Practice",
-            "subject": subject.name,
-            "topic": topic.name,
-            "subtopic": subtopic.name,
-            "score": correct,
-            "total_questions": total,
-            "incorrect": incorrect,
-            "unanswered": unanswered,
-            "accuracy": attempt_accuracy,
-            "completed": attempt.submitted_at,
-        })
-
-    # =====================================================
-    # PROCESS GENERAL PRACTICE AND NORMAL EXAM SESSIONS
-    # =====================================================
-
     for session in sessions:
-        session_questions = list(
-            session.session_questions.all()
+
+        answered = (
+            session.correct_count
+            + session.incorrect_count
         )
 
-        total = len(session_questions)
-
-        correct = sum(
-            1
-            for item in session_questions
-            if item.is_correct is True
-        )
-
-        incorrect = sum(
-            1
-            for item in session_questions
-            if item.is_correct is False
-        )
-
-        unanswered = sum(
-            1
-            for item in session_questions
-            if item.is_correct is None
-        )
-
-        total_questions += total
-        total_correct += correct
-        total_incorrect += incorrect
-        total_unanswered += unanswered
-
-        # -------------------------------------------------
-        # Recover subject, topic and subtopic information
-        # from the questions in this session.
-        # -------------------------------------------------
-
-        question_subjects = {}
-        question_topics = {}
-        question_subtopics = {}
-
-        subject_question_groups = {}
-        topic_question_groups = {}
-
-        for item in session_questions:
-            question_subtopic = item.question.subtopic
-
-            if question_subtopic is None:
-                continue
-
-            question_topic = question_subtopic.topic
-
-            question_subject = (
-                question_topic
-                .syllabus_version
-                .subject
+        if answered:
+            session.accuracy = round(
+                (
+                    session.correct_count
+                    / answered
+                )
+                * 100
             )
-
-            subject_id = question_subject.id
-            topic_id = question_topic.id
-            subtopic_id = question_subtopic.id
-
-            question_subjects[subject_id] = question_subject.name
-            question_topics[topic_id] = question_topic.name
-            question_subtopics[subtopic_id] = question_subtopic.name
-
-            # Subject group for this session
-            if subject_id not in subject_question_groups:
-                subject_question_groups[subject_id] = {
-                    "subject": question_subject,
-                    "questions": 0,
-                    "correct": 0,
-                    "incorrect": 0,
-                    "unanswered": 0,
-                }
-
-            # Topic group for this session
-            topic_key = (subject_id, topic_id)
-
-            if topic_key not in topic_question_groups:
-                topic_question_groups[topic_key] = {
-                    "subject": question_subject,
-                    "topic": question_topic,
-                    "questions": 0,
-                    "correct": 0,
-                    "incorrect": 0,
-                    "unanswered": 0,
-                }
-
-            # Add this question's result to both groups
-            groups = [
-                subject_question_groups[subject_id],
-                topic_question_groups[topic_key],
-            ]
-
-            for group in groups:
-                group["questions"] += 1
-
-                if item.is_correct is True:
-                    group["correct"] += 1
-                elif item.is_correct is False:
-                    group["incorrect"] += 1
-                else:
-                    group["unanswered"] += 1
-
-        # -------------------------------------------------
-        # Determine the session's subject label
-        # -------------------------------------------------
-
-        if session.subject:
-            subject_name = session.subject.name
-
-        elif len(question_subjects) == 1:
-            subject_name = next(iter(question_subjects.values()))
-
-        elif len(question_subjects) > 1:
-            subject_name = "Multiple Subjects"
-
         else:
-            subject_name = "General Practice"
+            session.accuracy = 0
 
-        # -------------------------------------------------
-        # Determine the session's topic label
-        # -------------------------------------------------
-
-        if session.topic:
-            topic_name = session.topic.name
-
-        elif len(question_topics) == 1:
-            topic_name = next(iter(question_topics.values()))
-
-        elif len(question_topics) > 1:
-            topic_name = "Multiple Topics"
-
-        else:
-            topic_name = "—"
-
-        # -------------------------------------------------
-        # Determine the session's subtopic label
-        # -------------------------------------------------
-
-        if session.subtopic:
-            subtopic_name = session.subtopic.name
-
-        elif len(question_subtopics) == 1:
-            subtopic_name = next(iter(question_subtopics.values()))
-
-        elif len(question_subtopics) > 1:
-            subtopic_name = "Multiple Subtopics"
-
-        else:
-            subtopic_name = "—"
-
-        # -------------------------------------------------
-        # Add this session's results to subject performance
-        # -------------------------------------------------
-
-        for subject_id, data in subject_question_groups.items():
-            update_group(
-                group=subject_groups,
-                key=subject_id,
-                name=data["subject"].name,
-                questions=data["questions"],
-                correct=data["correct"],
-                incorrect=data["incorrect"],
-                unanswered=data["unanswered"],
-            )
-
-        # -------------------------------------------------
-        # Add this session's results to topic performance
-        # -------------------------------------------------
-
-        for topic_key, data in topic_question_groups.items():
-            update_group(
-                group=topic_groups,
-                key=topic_key,
-                name=data["topic"].name,
-                questions=data["questions"],
-                correct=data["correct"],
-                incorrect=data["incorrect"],
-                unanswered=data["unanswered"],
-                subject_name=data["subject"].name,
-            )
-
-        # -------------------------------------------------
-        # Session accuracy
-        # -------------------------------------------------
-
-        session_accuracy = (
-            round((correct / total) * 100, 1)
-            if total
-            else None
+        practice_history.append(
+            session
         )
-
-        # -------------------------------------------------
-        # Add session to practice history
-        # -------------------------------------------------
-
-        practice_history.append({
-            "type": (
-                "Normal Exam"
-                if session.mode == "normal_exam"
-                else "Practice"
-            ),
-            "subject": subject_name,
-            "topic": topic_name,
-            "subtopic": subtopic_name,
-            "score": correct,
-            "total_questions": total,
-            "incorrect": incorrect,
-            "unanswered": unanswered,
-            "accuracy": session_accuracy,
-            "completed": session.submitted_at,
-        })
-
-    # =====================================================
-    # OVERALL PERFORMANCE
-    # =====================================================
-
-    accuracy = (
-        round((total_correct / total_questions) * 100, 1)
-        if total_questions
-        else 0
-    )
-
-    completed_attempts = len(attempts) + len(sessions)
-
-    # =====================================================
-    # SUBJECT PERFORMANCE
-    # =====================================================
-
-    subject_performance = []
-
-    for data in subject_groups.values():
-        questions = data["questions"]
-        correct = data["correct"]
-
-        data["accuracy"] = (
-            round((correct / questions) * 100, 1)
-            if questions
-            else 0
-        )
-
-        subject_performance.append(data)
-
-    subject_performance.sort(
-        key=lambda item: item["name"].lower()
-    )
-
-    # =====================================================
-    # TOPIC PERFORMANCE
-    # =====================================================
-
-    topic_performance = []
-
-    for data in topic_groups.values():
-        questions = data["questions"]
-        correct = data["correct"]
-
-        topic_performance.append({
-            "subject": data["subject"],
-            "name": data["name"],
-            "attempts": data["attempts"],
-            "questions": questions,
-            "correct": correct,
-            "incorrect": data["incorrect"],
-            "unanswered": data["unanswered"],
-            "accuracy": (
-                round((correct / questions) * 100, 1)
-                if questions
-                else 0
-            ),
-        })
-
-    topic_performance.sort(
-        key=lambda item: (
-            item["subject"].lower(),
-            item["name"].lower(),
-        )
-    )
-
-    # =====================================================
-    # SORT PRACTICE HISTORY
-    # =====================================================
-
-    practice_history.sort(
-        key=lambda item: (
-            item["completed"] is not None,
-            item["completed"] or timezone.now(),
-        ),
-        reverse=True,
-    )
-
-    # =====================================================
-    # DASHBOARD CONTEXT
-    # =====================================================
-
-    context = {
-        "profile": profile,
-        "completed_attempts": completed_attempts,
-        "total_questions": total_questions,
-        "total_correct": total_correct,
-        "total_incorrect": total_incorrect,
-        "total_unanswered": total_unanswered,
-        "accuracy": accuracy,
-        "subject_performance": subject_performance,
-        "topic_performance": topic_performance,
-        "practice_history": practice_history,
-    }
 
     return render(
         request,
-        "core/dashboard.html",
-        context,
+        "core/student_dashboard.html",
+        {
+            "profile": profile,
+            "completed_attempts": completed_attempts,
+            "questions_practised": questions_practised,
+            "correct_answers": correct_answers,
+            "accuracy": accuracy,
+            "practice_history": practice_history,
+        },
     )
 
 
-# =========================================================
-# PRACTICE ENTRY
-# =========================================================
-
-@login_required(login_url="student_login")
-def practice(request):
-    return redirect("practice_setup")
-
-
-# =========================================================
-# PRACTICE SETUP
-# =========================================================
-
 @login_required(login_url="student_login")
 def practice_setup(request):
+
+    profile = get_profile(
+        request.user
+    )
+
     if request.method == "POST":
-        form = PracticeSelectionForm(request.POST)
+
+        form = PracticeSelectionForm(
+            request.POST
+        )
 
         if form.is_valid():
-            profile = get_object_or_404(
-                StudentProfile,
-                user=request.user,
+
+            data = form.cleaned_data
+
+            exam_year = data.get(
+                "exam_year"
             )
 
-            mode = form.cleaned_data["mode"]
-            subject = form.cleaned_data["subject"]
-            topic = form.cleaned_data["topic"]
-            subtopic = form.cleaned_data["subtopic"]
-            source_type = form.cleaned_data["source_type"]
-            source_year = form.cleaned_data["source_year"]
-
-            difficulty = (
-                form.cleaned_data["difficulty"] or "all"
+            subject = data.get(
+                "subject"
             )
 
-            number_of_questions = (
-                form.cleaned_data["number_of_questions"]
+            topic = data.get(
+                "topic"
             )
 
-            order = form.cleaned_data["order"]
+            subtopic = data.get(
+                "subtopic"
+            )
 
-            duration_minutes = (
-                form.cleaned_data["duration_minutes"] or None
+            source_type = data.get(
+                "source_type"
+            )
+
+            source_year = data.get(
+                "source_year"
+            )
+
+            difficulty = data.get(
+                "difficulty"
+            )
+
+            question_count = data.get(
+                "question_count"
+            )
+
+            order = data.get(
+                "order"
+            )
+
+            mode = data.get(
+                "mode"
+            )
+
+            duration_minutes = data.get(
+                "duration_minutes"
             )
 
             try:
-                selected_questions = select_questions(
+
+                questions = select_questions(
+                    exam_year=exam_year,
                     subject=subject,
                     topic=topic,
                     subtopic=subtopic,
                     source_type=source_type,
                     source_year=source_year,
                     difficulty=difficulty,
-                    number_of_questions=number_of_questions,
+                    question_count=question_count,
                     order=order,
                 )
 
-            except ValueError as error:
+            except ValueError as exc:
+
                 form.add_error(
-                    "number_of_questions",
-                    str(error),
+                    "question_count",
+                    str(exc),
                 )
 
             else:
-                if not selected_questions:
-                    form.add_error(
-                        "number_of_questions",
-                        (
-                            "No published questions are available "
-                            "for the selected criteria."
-                        ),
-                    )
 
-                else:
-                    now = timezone.now()
-                    ends_at = None
+                now = timezone.now()
 
-                    if mode == "normal_exam":
-                        ends_at = now + timedelta(
+                ends_at = None
+
+                if mode == "normal_exam":
+
+                    ends_at = (
+                        now
+                        + timezone.timedelta(
                             minutes=duration_minutes
                         )
-
-                    with transaction.atomic():
-                        session = PracticeSession.objects.create(
-                            student=profile,
-                            exam_year=None,
-                            mode=mode,
-                            subject=subject,
-                            topic=topic,
-                            subtopic=(
-                                subtopic
-                                if mode == "practice"
-                                else None
-                            ),
-                            source_type=source_type or "all",
-                            source_year=source_year,
-                            difficulty=(
-                                difficulty
-                                if difficulty != "all"
-                                else None
-                            ),
-                            question_count=len(selected_questions),
-                            order_mode=order,
-                            duration_minutes=duration_minutes,
-                            ends_at=ends_at,
-                            status="in_progress",
-                        )
-
-                        PracticeSessionQuestion.objects.bulk_create(
-                            [
-                                PracticeSessionQuestion(
-                                    session=session,
-                                    question=question,
-                                    position=position,
-                                )
-                                for position, question in enumerate(
-                                    selected_questions
-                                )
-                            ]
-                        )
-
-                    mode_label = (
-                        "Normal Exam"
-                        if mode == "normal_exam"
-                        else "Practice"
                     )
 
-                    messages.success(
-                        request,
-                        (
-                            f"{mode_label} session started with "
-                            f"{len(selected_questions)} question(s)."
-                        ),
+                with transaction.atomic():
+
+                    session = PracticeSession.objects.create(
+                        student=request.user,
+                        mode=mode,
+                        exam_year=exam_year,
+                        subject=subject,
+                        topic=topic,
+                        subtopic=subtopic,
+                        source_type=source_type,
+                        source_year=source_year,
+                        difficulty=difficulty,
+                        question_count=question_count,
+                        order_mode=order,
+                        duration_minutes=duration_minutes,
+                        ends_at=ends_at,
+                        started_at=now,
+                        status="in_progress",
                     )
 
-                    return redirect(
-                        "practice_session_question",
-                        session_id=session.id,
-                        position=1,
+                    build_session_questions(
+                        session,
+                        questions,
                     )
+
+                return redirect(
+                    "practice_session_question",
+                    session_id=session.id,
+                    position=1,
+                )
 
     else:
-        form = PracticeSelectionForm()
+
+        initial = {}
+
+        if profile.exam_year:
+            initial["exam_year"] = (
+                profile.exam_year
+            )
+
+        form = PracticeSelectionForm(
+            initial=initial
+        )
 
     return render(
         request,
         "core/practice_setup.html",
-        {"form": form},
+        {
+            "form": form,
+        },
     )
 
 
-# =========================================================
-# PRACTICE SESSION QUESTION
-# =========================================================
+def _get_owned_session(
+    request,
+    session_id,
+):
+    return get_object_or_404(
+        PracticeSession,
+        id=session_id,
+        student=request.user,
+    )
+
+
+def _submit_session(session):
+
+    if session.status == "submitted":
+        return
+
+    session_questions = (
+        PracticeSessionQuestion.objects
+        .filter(
+            session=session
+        )
+        .select_related(
+            "question"
+        )
+        .order_by(
+            "position"
+        )
+    )
+
+    correct_count = 0
+    incorrect_count = 0
+    unanswered_count = 0
+
+    for item in session_questions:
+
+        selected = item.selected_option
+
+        if not selected:
+
+            item.is_correct = False
+            unanswered_count += 1
+
+        elif selected == item.question.correct_option:
+
+            item.is_correct = True
+            correct_count += 1
+
+        else:
+
+            item.is_correct = False
+            incorrect_count += 1
+
+        item.save(
+            update_fields=[
+                "is_correct",
+            ]
+        )
+
+    if session.question_count:
+
+        score = round(
+            (
+                correct_count
+                / session.question_count
+            )
+            * 100
+        )
+
+    else:
+
+        score = 0
+
+    session.correct_count = (
+        correct_count
+    )
+
+    session.incorrect_count = (
+        incorrect_count
+    )
+
+    session.unanswered_count = (
+        unanswered_count
+    )
+
+    session.score = score
+
+    session.status = "submitted"
+
+    session.submitted_at = (
+        timezone.now()
+    )
+
+    session.save(
+        update_fields=[
+            "correct_count",
+            "incorrect_count",
+            "unanswered_count",
+            "score",
+            "status",
+            "submitted_at",
+        ]
+    )
+
 
 @login_required(login_url="student_login")
 def practice_session_question(
@@ -776,242 +481,262 @@ def practice_session_question(
     session_id,
     position,
 ):
-    profile = get_object_or_404(
-        StudentProfile,
-        user=request.user,
+
+    session = _get_owned_session(
+        request,
+        session_id,
     )
 
-    session = get_object_or_404(
-        PracticeSession.objects.select_related(
-            "subject",
-            "topic",
-            "subtopic",
-        ),
-        id=session_id,
-        student=profile,
-    )
+    if session.status == "submitted":
 
-    if session.status != "in_progress":
         return redirect(
             "practice_session_results",
             session_id=session.id,
         )
+
+    if session.status == "abandoned":
+
+        raise Http404(
+            "This session is no longer available."
+        )
+
+    session_question = get_object_or_404(
+        PracticeSessionQuestion.objects
+        .select_related(
+            "question",
+            "question__subtopic",
+            "question__subtopic__topic",
+        ),
+        session=session,
+        position=position,
+    )
 
     if (
         session.mode == "normal_exam"
         and session.ends_at
         and timezone.now() >= session.ends_at
     ):
+
+        with transaction.atomic():
+
+            session_locked = (
+                PracticeSession.objects
+                .select_for_update()
+                .get(
+                    id=session.id
+                )
+            )
+
+            if session_locked.status == "in_progress":
+
+                _submit_session(
+                    session_locked
+                )
+
         return redirect(
-            "submit_practice_session",
+            "practice_session_results",
             session_id=session.id,
         )
-
-    session_questions = list(
-        session.session_questions.select_related(
-            "question",
-            "question__subtopic",
-        )
-    )
-
-    total_questions = len(session_questions)
-
-    if total_questions == 0:
-        messages.error(
-            request,
-            "This session does not contain any questions.",
-        )
-
-        return redirect("practice_setup")
-
-    if position < 1 or position > total_questions:
-        return redirect(
-            "practice_session_question",
-            session_id=session.id,
-            position=1,
-        )
-
-    session_question = session_questions[position - 1]
 
     if request.method == "POST":
-        selected_option = request.POST.get("selected_option")
 
-        valid_options = dict(
-            Question.CORRECT_OPTION_CHOICES
+        selected_option = (
+            request.POST.get(
+                "selected_option"
+            )
         )
 
-        if selected_option in valid_options:
-            session_question.selected_option = selected_option
-            session_question.answered_at = timezone.now()
+        if selected_option in {
+            "A",
+            "B",
+            "C",
+            "D",
+        }:
 
-            session_question.is_correct = (
+            session_question.selected_option = (
                 selected_option
-                == session_question.question.correct_option
+            )
+
+            session_question.answered_at = (
+                timezone.now()
             )
 
             session_question.save(
                 update_fields=[
                     "selected_option",
                     "answered_at",
-                    "is_correct",
                 ]
             )
 
-        action = request.POST.get("action")
+        action = request.POST.get(
+            "action"
+        )
 
         if action == "previous":
+
             if position > 1:
+
                 return redirect(
                     "practice_session_question",
                     session_id=session.id,
                     position=position - 1,
                 )
 
-        elif action == "next":
-            if position < total_questions:
+        if action == "next":
+
+            if position < session.question_count:
+
                 return redirect(
                     "practice_session_question",
                     session_id=session.id,
                     position=position + 1,
                 )
 
-        elif action == "submit":
-            return redirect(
-                "submit_practice_session",
-                session_id=session.id,
-            )
+        if action == "submit":
 
-    progress_percentage = round(
-        (position / total_questions) * 100
+            if request.POST.get(
+                "confirm_submit"
+            ) == "yes":
+
+                with transaction.atomic():
+
+                    session_locked = (
+                        PracticeSession.objects
+                        .select_for_update()
+                        .get(
+                            id=session.id
+                        )
+                    )
+
+                    if session_locked.status == "in_progress":
+
+                        _submit_session(
+                            session_locked
+                        )
+
+                return redirect(
+                    "practice_session_results",
+                    session_id=session.id,
+                )
+
+    session_questions = (
+        PracticeSessionQuestion.objects
+        .filter(
+            session=session
+        )
+        .order_by(
+            "position"
+        )
     )
 
-    answered_count = sum(
-        1
+    answered_count = (
+        session_questions
+        .exclude(
+            selected_option__isnull=True
+        )
+        .exclude(
+            selected_option=""
+        )
+        .count()
+    )
+
+    unanswered_count = (
+        session.question_count
+        - answered_count
+    )
+
+    navigator = [
+        {
+            "position": item.position,
+            "answered": bool(
+                item.selected_option
+            ),
+        }
         for item in session_questions
-        if item.selected_option
+    ]
+
+    is_bookmarked = (
+        QuestionBookmark.objects
+        .filter(
+            student=request.user,
+            question=session_question.question,
+        )
+        .exists()
     )
 
-    context = {
-        "session": session,
-        "session_question": session_question,
-        "question": session_question.question,
-        "position": position,
-        "total_questions": total_questions,
-        "answered_count": answered_count,
-        "progress_percentage": progress_percentage,
-        "is_first_question": position == 1,
-        "is_last_question": position == total_questions,
-        "remaining_seconds": (
-            max(
-                0,
-                int(
-                    (
-                        session.ends_at - timezone.now()
-                    ).total_seconds()
-                ),
-            )
-            if session.ends_at
-            else None
-        ),
-    }
+    remaining_seconds = 0
+
+    if (
+        session.mode == "normal_exam"
+        and session.ends_at
+    ):
+
+        remaining_seconds = max(
+            int(
+                (
+                    session.ends_at
+                    - timezone.now()
+                ).total_seconds()
+            ),
+            0,
+        )
 
     return render(
         request,
         "core/practice_session_question.html",
-        context,
+        {
+            "session": session,
+            "session_question": session_question,
+            "total_questions": session.question_count,
+            "answered_count": answered_count,
+            "unanswered_count": unanswered_count,
+            "navigator": navigator,
+            "is_bookmarked": is_bookmarked,
+            "remaining_seconds": remaining_seconds,
+        },
     )
 
-
-# =========================================================
-# SUBMIT PRACTICE SESSION
-# =========================================================
 
 @login_required(login_url="student_login")
 def submit_practice_session(
     request,
     session_id,
 ):
-    profile = get_object_or_404(
-        StudentProfile,
-        user=request.user,
+
+    session = _get_owned_session(
+        request,
+        session_id,
     )
 
+    if session.status == "submitted":
+
+        return redirect(
+            "practice_session_results",
+            session_id=session.id,
+        )
+
+    if request.method != "POST":
+
+        return redirect(
+            "practice_session_question",
+            session_id=session.id,
+            position=1,
+        )
+
     with transaction.atomic():
-        session = get_object_or_404(
-            PracticeSession.objects.select_for_update(),
-            id=session_id,
-            student=profile,
-        )
 
-        if session.status == "submitted":
-            return redirect(
-                "practice_session_results",
-                session_id=session.id,
-            )
-
-        session_questions = list(
-            session.session_questions.select_related(
-                "question",
-                "question__subtopic",
+        session_locked = (
+            PracticeSession.objects
+            .select_for_update()
+            .get(
+                id=session.id
             )
         )
 
-        for session_question in session_questions:
-            if session_question.selected_option:
-                session_question.is_correct = (
-                    session_question.selected_option
-                    == session_question.question.correct_option
-                )
-            else:
-                session_question.is_correct = None
+        if session_locked.status == "in_progress":
 
-            session_question.save(
-                update_fields=["is_correct"]
-            )
-
-        correct_count = sum(
-            1
-            for item in session_questions
-            if item.is_correct is True
-        )
-
-        incorrect_count = sum(
-            1
-            for item in session_questions
-            if item.is_correct is False
-        )
-
-        unanswered_count = sum(
-            1
-            for item in session_questions
-            if item.is_correct is None
-        )
-
-        session.status = "submitted"
-        session.submitted_at = timezone.now()
-        session.score = correct_count
-
-        session.save(
-            update_fields=[
-                "status",
-                "submitted_at",
-                "score",
-            ]
-        )
-
-        # Create a PracticeAttempt only for sessions
-        # attached to a specific subtopic.
-
-        if session.subtopic is not None:
-            PracticeAttempt.objects.create(
-                student=profile,
-                subtopic=session.subtopic,
-                started_at=session.started_at,
-                submitted_at=session.submitted_at,
-                score=correct_count,
-                incorrect_questions=incorrect_count,
-                unanswered_questions=unanswered_count,
-                total_questions=len(session_questions),
+            _submit_session(
+                session_locked
             )
 
     return redirect(
@@ -1020,284 +745,128 @@ def submit_practice_session(
     )
 
 
-# =========================================================
-# PRACTICE SESSION RESULTS
-# =========================================================
-
 @login_required(login_url="student_login")
 def practice_session_results(
     request,
     session_id,
 ):
-    profile = get_object_or_404(
-        StudentProfile,
-        user=request.user,
+
+    session = _get_owned_session(
+        request,
+        session_id,
     )
 
-    session = get_object_or_404(
-        PracticeSession.objects.select_related(
-            "subject",
-            "topic",
-            "subtopic",
-        ),
-        id=session_id,
-        student=profile,
-    )
+    if session.status != "submitted":
+
+        return redirect(
+            "practice_session_question",
+            session_id=session.id,
+            position=1,
+        )
 
     session_questions = list(
-        session.session_questions.select_related(
-            "question",
-            "question__subtopic",
+        PracticeSessionQuestion.objects
+        .filter(
+            session=session
+        )
+        .select_related(
+            "question"
+        )
+        .order_by(
+            "position"
         )
     )
 
-    correct_count = sum(
-        1
-        for item in session_questions
-        if item.is_correct is True
+    answered_count = (
+        session.correct_count
+        + session.incorrect_count
     )
 
-    incorrect_count = sum(
-        1
-        for item in session_questions
-        if item.is_correct is False
-    )
+    if answered_count:
 
-    unanswered_count = sum(
-        1
-        for item in session_questions
-        if item.is_correct is None
-    )
-
-    total_questions = len(session_questions)
-
-    accuracy = (
-        round(
-            (correct_count / total_questions) * 100,
-            1,
-        )
-        if total_questions
-        else 0
-    )
-
-    results = []
-
-    option_labels = dict(
-        Question.CORRECT_OPTION_CHOICES
-    )
-
-    for item in session_questions:
-        question = item.question
-
-        selected_option = item.selected_option
-
-        selected_text = (
-            option_labels.get(selected_option)
-            if selected_option
-            else None
+        accuracy = round(
+            (
+                session.correct_count
+                / answered_count
+            )
+            * 100
         )
 
-        correct_option = question.correct_option
-        correct_text = option_labels.get(correct_option)
+    else:
 
-        results.append({
-            "question": question,
-            "position": item.position,
-            "selected_option": selected_option,
-            "selected_text": selected_text,
-            "correct_option": correct_option,
-            "correct_text": correct_text,
-            "is_correct": item.is_correct,
-        })
+        accuracy = 0
 
-    context = {
-        "session": session,
-        "results": results,
-        "correct_count": correct_count,
-        "incorrect_count": incorrect_count,
-        "unanswered_count": unanswered_count,
-        "total_questions": total_questions,
-        "accuracy": accuracy,
-    }
+    bookmarked_question_ids = set(
+        QuestionBookmark.objects
+        .filter(
+            student=request.user,
+            question_id__in=[
+                item.question_id
+                for item in session_questions
+            ],
+        )
+        .values_list(
+            "question_id",
+            flat=True,
+        )
+    )
 
     return render(
         request,
         "core/practice_session_results.html",
-        context,
-    )
-
-
-# =========================================================
-# SUBJECT LIST
-# =========================================================
-
-@login_required(login_url="student_login")
-def subject_list(request):
-    get_object_or_404(
-        StudentProfile,
-        user=request.user,
-    )
-
-    questions = Question.objects.filter(
-        status="published",
-    )
-
-    subject_ids = (
-        questions
-        .values_list(
-            "subtopic__topic__syllabus_version__subject_id",
-            flat=True,
-        )
-        .distinct()
-    )
-
-    subjects = (
-        Subject.objects
-        .filter(id__in=subject_ids)
-        .order_by("name")
-    )
-
-    return render(
-        request,
-        "core/subject_list.html",
-        {"subjects": subjects},
-    )
-
-
-# =========================================================
-# SUBJECT DETAIL
-# =========================================================
-
-@login_required(login_url="student_login")
-def subject_detail(
-    request,
-    subject_id,
-):
-    subject = get_object_or_404(
-        Subject,
-        id=subject_id,
-    )
-
-    topics = (
-        Topic.objects
-        .filter(
-            syllabus_version__subject=subject,
-            subtopics__questions__status="published",
-        )
-        .distinct()
-        .order_by("name")
-    )
-
-    return render(
-        request,
-        "core/subject_detail.html",
         {
-            "subject": subject,
-            "topics": topics,
+            "session": session,
+            "session_questions": session_questions,
+            "accuracy": accuracy,
+            "bookmarked_question_ids": bookmarked_question_ids,
         },
     )
 
 
-# =========================================================
-# TOPIC DETAIL
-# =========================================================
-
 @login_required(login_url="student_login")
-def topic_detail(
+def toggle_bookmark(
     request,
-    topic_id,
+    question_id,
 ):
-    topic = get_object_or_404(
-        Topic,
-        id=topic_id,
+
+    question = get_object_or_404(
+        __import__(
+            "core.models",
+            fromlist=["Question"],
+        ).Question,
+        id=question_id,
     )
 
-    subtopics = (
-        topic.subtopics
-        .filter(
-            questions__status="published",
+    bookmark, created = (
+        QuestionBookmark.objects.get_or_create(
+            student=request.user,
+            question=question,
         )
-        .distinct()
-        .order_by("name")
     )
 
-    return render(
-        request,
-        "core/topic_detail.html",
-        {
-            "topic": topic,
-            "subtopics": subtopics,
-        },
-    )
+    if created:
 
-
-# =========================================================
-# SUBTOPIC DETAIL
-# =========================================================
-
-@login_required(login_url="student_login")
-def subtopic_detail(
-    request,
-    subtopic_id,
-):
-    subtopic = get_object_or_404(
-        Subtopic,
-        id=subtopic_id,
-    )
-
-    questions = list(
-        Question.objects.filter(
-            subtopic=subtopic,
-            status="published",
-        ).order_by("id")
-    )
-
-    if not questions:
-        messages.error(
+        messages.success(
             request,
-            "No published questions are available for this subtopic.",
+            "Question bookmarked.",
         )
 
-        return redirect("practice")
+    else:
 
-    return render(
-        request,
-        "core/subtopic_detail.html",
-        {
-            "subtopic": subtopic,
-            "questions": questions,
-        },
-    )
+        bookmark.delete()
 
-
-# =========================================================
-# PRACTICE RESULTS
-# =========================================================
-
-@login_required(login_url="student_login")
-def practice_results(request):
-    profile = get_object_or_404(
-        StudentProfile,
-        user=request.user,
-    )
-
-    attempts = (
-        PracticeAttempt.objects
-        .filter(student=profile)
-        .select_related(
-            "subtopic",
-            "subtopic__topic",
-            "subtopic__topic__syllabus_version",
-            "subtopic__topic__syllabus_version__subject",
+        messages.success(
+            request,
+            "Question removed from bookmarks.",
         )
-        .order_by(
-            "-submitted_at",
-            "-started_at",
-        )
+
+    next_url = request.POST.get(
+        "next"
     )
 
-    return render(
-        request,
-        "core/practice_results.html",
-        {"attempts": attempts},
+    if next_url:
+        return redirect(next_url)
+
+    return redirect(
+        "practice_setup"
     )

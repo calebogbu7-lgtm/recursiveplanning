@@ -1,19 +1,261 @@
 {% extends "core/base.html" %}
 
 {% block title %}
-Home
+    JAMB Practice Platform
 {% endblock %}
+
 
 {% block content %}
 
-<h2>JAMB Practice Platform</h2>
+<div class="container">
 
-<p>
-    Practice questions organized by subject, syllabus, topic and subtopic.
-</p>
+    <section class="hero-section">
 
-<a href="{% url 'practice' %}">
-    Start Practice
-</a>
+        <div class="hero-content">
+
+            <span class="hero-label">
+                JAMB PREPARATION
+            </span>
+
+            <h1>
+                Prepare Smarter.
+                Practise Better.
+                Perform With Confidence.
+            </h1>
+
+            <p>
+                Build your JAMB readiness with structured practice,
+                realistic exam sessions, performance tracking and
+                detailed question review.
+            </p>
+
+
+            <div class="hero-actions">
+
+                {% if request.user.is_authenticated %}
+
+                    <a
+                        href="{% url 'practice_setup' %}"
+                        class="button primary"
+                    >
+                        Start Practising
+                    </a>
+
+                    <a
+                        href="{% url 'student_dashboard' %}"
+                        class="button secondary"
+                    >
+                        View Dashboard
+                    </a>
+
+                {% else %}
+
+                    <a
+                        href="{% url 'register' %}"
+                        class="button primary"
+                    >
+                        Create Account
+                    </a>
+
+                    <a
+                        href="{% url 'student_login' %}"
+                        class="button secondary"
+                    >
+                        Login
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <section class="features-section">
+
+        <div class="section-header">
+
+            <h2>
+                Everything You Need To Practise Effectively
+            </h2>
+
+            <p>
+                A structured preparation environment designed around
+                consistent practice and measurable progress.
+            </p>
+
+        </div>
+
+
+        <div class="feature-grid">
+
+            <article class="feature-card">
+
+                <h3>
+                    Structured Practice
+                </h3>
+
+                <p>
+                    Practise by subject, topic, subtopic, difficulty
+                    and question source.
+                </p>
+
+            </article>
+
+
+            <article class="feature-card">
+
+                <h3>
+                    Exam Sessions
+                </h3>
+
+                <p>
+                    Take timed exam sessions with question navigation,
+                    answer tracking and submission controls.
+                </p>
+
+            </article>
+
+
+            <article class="feature-card">
+
+                <h3>
+                    Detailed Review
+                </h3>
+
+                <p>
+                    Review your answers after submission and understand
+                    the correct answer through explanations.
+                </p>
+
+            </article>
+
+
+            <article class="feature-card">
+
+                <h3>
+                    Performance Tracking
+                </h3>
+
+                <p>
+                    Monitor your attempts, accuracy, correct answers
+                    and unanswered questions from your dashboard.
+                </p>
+
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <section class="how-it-works">
+
+        <div class="section-header">
+
+            <h2>
+                How It Works
+            </h2>
+
+        </div>
+
+
+        <div class="steps-grid">
+
+            <div class="step-card">
+
+                <span class="step-number">
+                    1
+                </span>
+
+                <h3>
+                    Choose Your Practice
+                </h3>
+
+                <p>
+                    Select the subject and the areas you want to
+                    practise.
+                </p>
+
+            </div>
+
+
+            <div class="step-card">
+
+                <span class="step-number">
+                    2
+                </span>
+
+                <h3>
+                    Answer Questions
+                </h3>
+
+                <p>
+                    Work through questions and move between them
+                    without losing your answers.
+                </p>
+
+            </div>
+
+
+            <div class="step-card">
+
+                <span class="step-number">
+                    3
+                </span>
+
+                <h3>
+                    Review Your Results
+                </h3>
+
+                <p>
+                    See your score, accuracy, unanswered questions
+                    and detailed explanations.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <section class="final-cta">
+
+        <h2>
+            Start Building Your JAMB Readiness
+        </h2>
+
+        <p>
+            Consistent practice is the foundation of strong exam
+            preparation.
+        </p>
+
+
+        {% if request.user.is_authenticated %}
+
+            <a
+                href="{% url 'practice_setup' %}"
+                class="button primary"
+            >
+                Start Practising
+            </a>
+
+        {% else %}
+
+            <a
+                href="{% url 'register' %}"
+                class="button primary"
+            >
+                Get Started
+            </a>
+
+        {% endif %}
+
+    </section>
+
+</div>
 
 {% endblock %}

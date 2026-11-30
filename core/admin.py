@@ -1,8 +1,6 @@
+from django.contrib import admin
 
-from django.contrib import admin, messages
-from django.core.exceptions import ValidationError
-
-from core.models import (
+from .models import (
     Category,
     Subject,
     SyllabusVersion,
@@ -11,89 +9,157 @@ from core.models import (
     Question,
     ExamYear,
     StudentProfile,
-    PracticeAttempt,
+    PracticeSession,
+    PracticeSessionQuestion,
+    QuestionBookmark,
 )
 
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
-    list_display = ("id", "name")
-    search_fields = ("name",)
-    ordering = ("name",)
+    list_display = (
+        "name",
+        "code",
+    )
+
+    search_fields = (
+        "name",
+        "code",
+    )
+
+    ordering = (
+        "name",
+    )
 
 
 @admin.register(Subject)
 class SubjectAdmin(admin.ModelAdmin):
-    list_display = ("id", "name", "category")
-    list_filter = ("category",)
-    search_fields = ("name", "category__name")
-    autocomplete_fields = ("category",)
-    ordering = ("name",)
+    list_display = (
+        "name",
+        "category",
+    )
+
+    list_filter = (
+        "category",
+    )
+
+    search_fields = (
+        "name",
+    )
+
+    ordering = (
+        "name",
+    )
 
 
 @admin.register(SyllabusVersion)
 class SyllabusVersionAdmin(admin.ModelAdmin):
-    list_display = ("id", "subject", "year")
-    list_filter = ("year", "subject")
-    search_fields = ("subject__name",)
-    autocomplete_fields = ("subject",)
-    ordering = ("-year",)
+    list_display = (
+        "subject",
+        "year",
+    )
+
+    list_filter = (
+        "year",
+        "subject",
+    )
+
+    search_fields = (
+        "subject__name",
+    )
+
+    ordering = (
+        "-year",
+        "subject__name",
+    )
 
 
 @admin.register(Topic)
 class TopicAdmin(admin.ModelAdmin):
-    list_display = ("id", "name", "syllabus_version")
-    list_filter = ("syllabus_version__year", "syllabus_version__subject")
-    search_fields = ("name", "syllabus_version__subject__name")
-    autocomplete_fields = ("syllabus_version",)
-    ordering = ("name",)
+    list_display = (
+        "name",
+        "subject",
+    )
+
+    list_filter = (
+        "subject",
+    )
+
+    search_fields = (
+        "name",
+        "subject__name",
+    )
+
+    ordering = (
+        "subject__name",
+        "name",
+    )
 
 
 @admin.register(Subtopic)
 class SubtopicAdmin(admin.ModelAdmin):
-    list_display = ("id", "name", "topic")
-    list_filter = (
-        "topic__syllabus_version__year",
-        "topic__syllabus_version__subject",
+    list_display = (
+        "name",
+        "topic",
     )
-    search_fields = ("name", "topic__name")
-    autocomplete_fields = ("topic",)
-    ordering = ("name",)
+
+    list_filter = (
+        "topic__subject",
+        "topic",
+    )
+
+    search_fields = (
+        "name",
+        "topic__name",
+        "topic__subject__name",
+    )
+
+    ordering = (
+        "topic__subject__name",
+        "topic__name",
+        "name",
+    )
 
 
 @admin.register(Question)
 class QuestionAdmin(admin.ModelAdmin):
     list_display = (
         "id",
-        "short_question",
+        "short_text",
         "subtopic",
+        "correct_option",
+        "difficulty",
         "source_type",
         "source_year",
-        "difficulty",
         "status",
-        "updated_at",
     )
 
     list_filter = (
         "status",
+        "difficulty",
         "source_type",
         "source_year",
-        "difficulty",
-        "subtopic__topic__syllabus_version__year",
-        "subtopic__topic__syllabus_version__subject",
+        "subtopic__topic__subject",
     )
 
     search_fields = (
         "text",
-        "subtopic__name",
-        "subtopic__topic__name",
-        "subtopic__topic__syllabus_version__subject__name",
+        "option_a",
+        "option_b",
+        "option_c",
+        "option_d",
+        "explanation",
     )
 
-    autocomplete_fields = ("subtopic",)
+    list_editable = (
+        "status",
+    )
+
+    ordering = (
+        "-created_at",
+    )
 
     readonly_fields = (
-        "status",
         "created_at",
         "updated_at",
     )
@@ -126,7 +192,7 @@ class QuestionAdmin(admin.ModelAdmin):
             },
         ),
         (
-            "Timestamps",
+            "System Information",
             {
                 "fields": (
                     "created_at",
@@ -136,151 +202,138 @@ class QuestionAdmin(admin.ModelAdmin):
         ),
     )
 
-    actions = (
-        "send_to_review",
-        "publish_questions",
-        "return_to_draft",
-        "archive_questions",
-    )
-
-    ordering = ("-updated_at",)
-    list_per_page = 25
-    save_on_top = True
-
     @admin.display(description="Question")
-    def short_question(self, obj):
-        return obj.text[:80]
+    def short_text(self, obj):
+        if len(obj.text) <= 80:
+            return obj.text
 
-    @admin.action(description="Send selected draft questions for review")
-    def send_to_review(self, request, queryset):
-        successful = 0
-        failed = 0
-
-        for question in queryset:
-            if question.status != "draft":
-                continue
-
-            question.status = "under_review"
-
-            try:
-                question.full_clean()
-                question.save()
-                successful += 1
-            except ValidationError:
-                failed += 1
-
-        if successful:
-            self.message_user(
-                request,
-                f"{successful} question(s) sent for review.",
-                messages.SUCCESS,
-            )
-
-        if failed:
-            self.message_user(
-                request,
-                f"{failed} question(s) could not be sent for review. "
-                "Check that their required fields are complete.",
-                messages.ERROR,
-            )
-
-    @admin.action(description="Publish selected questions under review")
-    def publish_questions(self, request, queryset):
-        successful = 0
-        failed = 0
-
-        for question in queryset:
-            if question.status != "under_review":
-                continue
-
-            question.status = "published"
-
-            try:
-                question.full_clean()
-                question.save()
-                successful += 1
-            except ValidationError:
-                failed += 1
-
-        if successful:
-            self.message_user(
-                request,
-                f"{successful} question(s) published successfully.",
-                messages.SUCCESS,
-            )
-
-        if failed:
-            self.message_user(
-                request,
-                f"{failed} question(s) could not be published. "
-                "Check that each question has a valid explanation "
-                "and all required fields.",
-                messages.ERROR,
-            )
-
-    @admin.action(description="Return selected archived questions to draft")
-    def return_to_draft(self, request, queryset):
-        updated = queryset.filter(status="archived").update(status="draft")
-
-        self.message_user(
-            request,
-            f"{updated} archived question(s) returned to draft.",
-            messages.SUCCESS,
-        )
-
-    @admin.action(description="Archive selected published questions")
-    def archive_questions(self, request, queryset):
-        updated = queryset.filter(status="published").update(
-            status="archived"
-        )
-
-        self.message_user(
-            request,
-            f"{updated} published question(s) archived.",
-            messages.SUCCESS,
-        )
+        return f"{obj.text[:80]}..."
 
 
 @admin.register(ExamYear)
 class ExamYearAdmin(admin.ModelAdmin):
-    list_display = ("id", "year")
-    search_fields = ("year",)
-    ordering = ("-year",)
+    list_display = (
+        "year",
+    )
+
+    search_fields = (
+        "year",
+    )
+
+    ordering = (
+        "-year",
+    )
 
 
 @admin.register(StudentProfile)
 class StudentProfileAdmin(admin.ModelAdmin):
-    list_display = ("id", "user", "exam_year")
-    list_filter = ("exam_year",)
-    search_fields = ("user__username", "user__email")
-    autocomplete_fields = ("user", "exam_year")
+    list_display = (
+        "user",
+        "exam_year",
+    )
+
+    list_filter = (
+        "exam_year",
+    )
+
+    search_fields = (
+        "user__username",
+        "user__email",
+    )
+
+    ordering = (
+        "user__username",
+    )
 
 
-@admin.register(PracticeAttempt)
-class PracticeAttemptAdmin(admin.ModelAdmin):
+@admin.register(PracticeSession)
+class PracticeSessionAdmin(admin.ModelAdmin):
     list_display = (
         "id",
         "student",
-        "subtopic",
+        "mode",
+        "status",
+        "question_count",
         "score",
-        "total_questions",
+        "correct_count",
+        "incorrect_count",
+        "unanswered_count",
         "started_at",
         "submitted_at",
     )
 
-    list_filter = ("submitted_at",)
+    list_filter = (
+        "mode",
+        "status",
+        "source_type",
+        "difficulty",
+        "started_at",
+        "submitted_at",
+    )
+
     search_fields = (
-        "student__user__username",
-        "subtopic__name",
+        "student__username",
+    )
+
+    ordering = (
+        "-started_at",
     )
 
     readonly_fields = (
-        "student",
-        "subtopic",
         "started_at",
         "submitted_at",
-        "score",
-        "total_questions",
     )
 
-    ordering = ("-submitted_at",)
+
+@admin.register(PracticeSessionQuestion)
+class PracticeSessionQuestionAdmin(admin.ModelAdmin):
+    list_display = (
+        "session",
+        "position",
+        "question",
+        "selected_option",
+        "is_correct",
+        "answered_at",
+    )
+
+    list_filter = (
+        "is_correct",
+        "selected_option",
+        "answered_at",
+    )
+
+    search_fields = (
+        "session__student__username",
+        "question__text",
+    )
+
+    ordering = (
+        "-session__started_at",
+        "position",
+    )
+
+    readonly_fields = (
+        "answered_at",
+    )
+
+
+@admin.register(QuestionBookmark)
+class QuestionBookmarkAdmin(admin.ModelAdmin):
+    list_display = (
+        "student",
+        "question",
+        "created_at",
+    )
+
+    search_fields = (
+        "student__username",
+        "question__text",
+    )
+
+    ordering = (
+        "-created_at",
+    )
+
+    readonly_fields = (
+        "created_at",
+    )

@@ -1,127 +1,274 @@
 {% extends "core/base.html" %}
 
 {% block content %}
+
 <div class="container">
-    <h1>Set Up Your Practice</h1>
 
-    <p>
-        Choose how you want to practise. You can select a subject,
-        narrow your questions by topic, and choose the question source.
-    </p>
+    <div class="page-header">
 
-    <form method="post">
-        {% csrf_token %}
+        <h1>Set Up Your Practice</h1>
 
-        {% if form.non_field_errors %}
-            <div class="form-errors">
-                {{ form.non_field_errors }}
+        <p>
+            Choose how you want to practise. You can select a subject,
+            narrow your questions by topic, and choose the question source.
+        </p>
+
+    </div>
+
+
+    <div class="practice-setup-card">
+
+        <form method="post">
+
+            {% csrf_token %}
+
+
+            {% if form.non_field_errors %}
+
+                <div class="form-errors">
+
+                    {% for error in form.non_field_errors %}
+
+                        <p>{{ error }}</p>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endif %}
+
+
+            <div class="form-group">
+
+                <label for="{{ form.mode.id_for_label }}">
+                    Practice Mode
+                </label>
+
+                {{ form.mode }}
+
+                {% if form.mode.help_text %}
+                    <small>{{ form.mode.help_text }}</small>
+                {% endif %}
+
+                {% for error in form.mode.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+
             </div>
-        {% endif %}
 
-        <div>
-            <label for="{{ form.mode.id_for_label }}">
-                Practice type
-            </label>
-            {{ form.mode }}
-            {{ form.mode.errors }}
-        </div>
 
-        <div>
-            <label for="{{ form.exam_year.id_for_label }}">
-                JAMB exam year (optional)
-            </label>
-            {{ form.exam_year }}
-            {{ form.exam_year.errors }}
-        </div>
+            <div class="form-group">
 
-        <div>
-            <label for="{{ form.subject.id_for_label }}">
-                Subject
-            </label>
-            {{ form.subject }}
-            {{ form.subject.errors }}
-        </div>
+                <label for="{{ form.exam_year.id_for_label }}">
+                    Exam Year
+                </label>
 
-        <div>
-            <label for="{{ form.topic.id_for_label }}">
-                Topic
-            </label>
-            {{ form.topic }}
-            {{ form.topic.errors }}
-        </div>
+                {{ form.exam_year }}
 
-        <div>
-            <label for="{{ form.subtopic.id_for_label }}">
-                Subtopic
-            </label>
-            {{ form.subtopic }}
-            {{ form.subtopic.errors }}
-        </div>
+                {% if form.exam_year.help_text %}
+                    <small>{{ form.exam_year.help_text }}</small>
+                {% endif %}
 
-        <div>
-            <label for="{{ form.source_type.id_for_label }}">
-                Question source
-            </label>
-            {{ form.source_type }}
-            {{ form.source_type.errors }}
-        </div>
+                {% for error in form.exam_year.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
 
-        <div>
-            <label for="{{ form.source_year.id_for_label }}">
-                Past-question year
-            </label>
-            {{ form.source_year }}
-            {{ form.source_year.errors }}
-        </div>
+            </div>
 
-        <div>
-            <label for="{{ form.difficulty.id_for_label }}">
-                Difficulty
-            </label>
-            {{ form.difficulty }}
-            {{ form.difficulty.errors }}
-        </div>
 
-        <div>
-            <label for="{{ form.number_of_questions.id_for_label }}">
-                Number of questions
-            </label>
-            {{ form.number_of_questions }}
-            {{ form.number_of_questions.errors }}
-        </div>
+            <div class="form-group">
 
-        <div>
-            <label for="{{ form.order.id_for_label }}">
-                Question order
-            </label>
-            {{ form.order }}
-            {{ form.order.errors }}
-        </div>
+                <label for="{{ form.subject.id_for_label }}">
+                    Subject
+                </label>
 
-        <div id="duration-field">
-            <label for="{{ form.duration_minutes.id_for_label }}">
-                Normal Exam duration
-            </label>
-            {{ form.duration_minutes }}
-            {{ form.duration_minutes.errors }}
-        </div>
+                {{ form.subject }}
 
-        <button type="submit">
-            Start Session
-        </button>
-    </form>
+                {% if form.subject.help_text %}
+                    <small>{{ form.subject.help_text }}</small>
+                {% endif %}
+
+                {% for error in form.subject.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="{{ form.topic.id_for_label }}">
+                    Topic
+                </label>
+
+                {{ form.topic }}
+
+                {% if form.topic.help_text %}
+                    <small>{{ form.topic.help_text }}</small>
+                {% endif %}
+
+                {% for error in form.topic.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="{{ form.subtopic.id_for_label }}">
+                    Subtopic
+                </label>
+
+                {{ form.subtopic }}
+
+                {% if form.subtopic.help_text %}
+                    <small>{{ form.subtopic.help_text }}</small>
+                {% endif %}
+
+                {% for error in form.subtopic.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="{{ form.source_type.id_for_label }}">
+                    Question Source
+                </label>
+
+                {{ form.source_type }}
+
+                {% if form.source_type.help_text %}
+                    <small>{{ form.source_type.help_text }}</small>
+                {% endif %}
+
+                {% for error in form.source_type.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="{{ form.source_year.id_for_label }}">
+                    Source Year
+                </label>
+
+                {{ form.source_year }}
+
+                {% if form.source_year.help_text %}
+                    <small>{{ form.source_year.help_text }}</small>
+                {% endif %}
+
+                {% for error in form.source_year.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="{{ form.difficulty.id_for_label }}">
+                    Difficulty
+                </label>
+
+                {{ form.difficulty }}
+
+                {% if form.difficulty.help_text %}
+                    <small>{{ form.difficulty.help_text }}</small>
+                {% endif %}
+
+                {% for error in form.difficulty.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="{{ form.question_count.id_for_label }}">
+                    Number of Questions
+                </label>
+
+                {{ form.question_count }}
+
+                {% if form.question_count.help_text %}
+                    <small>{{ form.question_count.help_text }}</small>
+                {% endif %}
+
+                {% for error in form.question_count.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="{{ form.order.id_for_label }}">
+                    Question Order
+                </label>
+
+                {{ form.order }}
+
+                {% if form.order.help_text %}
+                    <small>{{ form.order.help_text }}</small>
+                {% endif %}
+
+                {% for error in form.order.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="{{ form.duration_minutes.id_for_label }}">
+                    Duration
+                </label>
+
+                {{ form.duration_minutes }}
+
+                {% if form.duration_minutes.help_text %}
+                    <small>{{ form.duration_minutes.help_text }}</small>
+                {% endif %}
+
+                {% for error in form.duration_minutes.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+
+            </div>
+
+
+            <div class="form-actions">
+
+                <button
+                    type="submit"
+                    class="button primary"
+                >
+                    Start Practice
+                </button>
+
+                <a
+                    href="{% url 'student_dashboard' %}"
+                    class="button secondary"
+                >
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
 </div>
 
-<script>
-    const modeField = document.getElementById("id_mode");
-    const durationField = document.getElementById("duration-field");
-
-    function updateDurationVisibility() {
-        durationField.style.display =
-            modeField.value === "normal_exam" ? "block" : "none";
-    }
-
-    modeField.addEventListener("change", updateDurationVisibility);
-    updateDurationVisibility();
-</script>
 {% endblock %}

@@ -1,449 +1,111 @@
 {% extends "core/base.html" %}
 
-{% block title %}Student Dashboard{% endblock %}
-
 {% block content %}
 
-<style>
-    .dashboard {
-        max-width: 1200px;
-        margin: 0 auto;
-        padding: 20px 0 50px;
-    }
+<div class="container">
 
-    .dashboard-hero {
-        padding: 28px;
-        border: 1px solid #ddd;
-        border-radius: 14px;
-        margin-bottom: 24px;
-    }
+    <div class="dashboard-header">
 
-    .dashboard-hero h2 {
-        margin: 0 0 8px;
-        font-size: 30px;
-    }
+        <div>
+            <h1>Welcome, {{ request.user.username }}</h1>
 
-    .dashboard-hero p {
-        margin: 6px 0;
-    }
+            <p>
+                Your practice performance and learning progress.
+            </p>
+        </div>
 
-    .dashboard-actions {
-        margin-top: 20px;
-    }
+        <a
+            href="{% url 'practice_setup' %}"
+            class="button primary"
+        >
+            Start Practising
+        </a>
 
-    .dashboard-actions a {
-        display: inline-block;
-        padding: 11px 18px;
-        border-radius: 8px;
-        text-decoration: none;
-        border: 1px solid #222;
-    }
+    </div>
 
-    .section {
-        margin-top: 28px;
-    }
 
-    .section h3 {
-        margin: 0 0 14px;
-    }
+    <section class="dashboard-stats">
 
-    .metrics {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-        gap: 14px;
-    }
+        <div class="stat-card">
 
-    .metric-card {
-        border: 1px solid #ddd;
-        border-radius: 12px;
-        padding: 18px;
-    }
+            <strong>{{ completed_attempts }}</strong>
 
-    .metric-label {
-        font-size: 14px;
-        margin-bottom: 8px;
-    }
+            <span>
+                Completed Attempts
+            </span>
 
-    .metric-value {
-        font-size: 28px;
-        font-weight: bold;
-    }
+        </div>
 
-    .table-wrapper {
-        width: 100%;
-        overflow-x: auto;
-        border: 1px solid #ddd;
-        border-radius: 12px;
-        background: #fff;
-    }
 
-    table {
-        width: 100%;
-        min-width: 760px;
-        border-collapse: collapse;
-    }
+        <div class="stat-card">
 
-    th,
-    td {
-        padding: 13px 14px;
-        text-align: left;
-        border-right: 1px solid #e1e1e1;
-        border-bottom: 1px solid #e1e1e1;
-        vertical-align: middle;
-        white-space: nowrap;
-    }
+            <strong>{{ questions_practised }}</strong>
 
-    th:last-child,
-    td:last-child {
-        border-right: none;
-    }
+            <span>
+                Questions Practised
+            </span>
 
-    thead th {
-        font-weight: 700;
-        background: #f5f5f5;
-        border-bottom: 2px solid #d5d5d5;
-    }
+        </div>
 
-    tbody tr:last-child td {
-        border-bottom: none;
-    }
 
-    tbody tr:hover {
-        background: #fafafa;
-    }
+        <div class="stat-card">
 
-    .history-table {
-        min-width: 1050px;
-    }
+            <strong>{{ correct_answers }}</strong>
 
-    .history-table th,
-    .history-table td {
-        text-align: center;
-    }
+            <span>
+                Correct Answers
+            </span>
 
-    .history-table th:nth-child(2),
-    .history-table th:nth-child(3),
-    .history-table th:nth-child(4),
-    .history-table td:nth-child(2),
-    .history-table td:nth-child(3),
-    .history-table td:nth-child(4) {
-        text-align: left;
-    }
+        </div>
 
-    .history-table th:first-child,
-    .history-table td:first-child {
-        text-align: left;
-    }
 
-    .score-cell {
-        font-weight: 700;
-    }
+        <div class="stat-card">
 
-    .accuracy-cell {
-        font-weight: 700;
-    }
+            <strong>{{ accuracy }}%</strong>
 
-    .completed-cell {
-        text-align: left !important;
-    }
+            <span>
+                Overall Accuracy
+            </span>
 
-    .empty-state {
-        border: 1px dashed #bbb;
-        border-radius: 12px;
-        padding: 20px;
-    }
+        </div>
 
-    .account-card {
-        border: 1px solid #ddd;
-        border-radius: 12px;
-        padding: 20px;
-    }
+    </section>
 
-    @media (max-width: 600px) {
-        .dashboard {
-            padding: 15px 0 40px;
-        }
 
-        .dashboard-hero {
-            padding: 20px;
-        }
+    <section class="dashboard-section">
 
-        .dashboard-hero h2 {
-            font-size: 24px;
-        }
+        <div class="section-header">
 
-        .table-wrapper {
-            border-radius: 10px;
-        }
+            <div>
 
-        th,
-        td {
-            padding: 11px 12px;
-        }
-    }
-</style>
+                <h2>Practice History</h2>
 
-<div class="dashboard">
+                <p>
+                    Review your completed practice sessions.
+                </p>
 
-    <!-- Welcome -->
-    <section class="dashboard-hero">
+            </div>
 
-        <h2>
-            Welcome, {{ request.user.username }}!
-        </h2>
-
-        <p>
-            This is your performance centre. Track your practice,
-            identify weak areas, and keep improving.
-        </p>
-
-        <div class="dashboard-actions">
-            <a href="{% url 'practice' %}">
-                Start Practising
+            <a
+                href="{% url 'practice_setup' %}"
+                class="button secondary"
+            >
+                New Practice
             </a>
-        </div>
-
-    </section>
-
-
-    <!-- Account Information -->
-    <section class="section">
-
-        <h3>Account Information</h3>
-
-        <div class="account-card">
-
-            <p>
-                <strong>Username:</strong>
-                {{ request.user.username }}
-            </p>
-
-            <p>
-                <strong>JAMB Exam Year:</strong>
-
-                {% if profile.exam_year %}
-                    {{ profile.exam_year.year }}
-                {% else %}
-                    Not selected
-                {% endif %}
-            </p>
 
         </div>
 
-    </section>
-
-
-    <!-- Overall Performance -->
-    <section class="section">
-
-        <h3>Overall Performance</h3>
-
-        <div class="metrics">
-
-            <div class="metric-card">
-                <div class="metric-label">
-                    Completed Attempts
-                </div>
-
-                <div class="metric-value">
-                    {{ completed_attempts }}
-                </div>
-            </div>
-
-
-            <div class="metric-card">
-                <div class="metric-label">
-                    Questions Practised
-                </div>
-
-                <div class="metric-value">
-                    {{ total_questions }}
-                </div>
-            </div>
-
-
-            <div class="metric-card">
-                <div class="metric-label">
-                    Correct Answers
-                </div>
-
-                <div class="metric-value">
-                    {{ total_correct }}
-                </div>
-            </div>
-
-
-            <div class="metric-card">
-                <div class="metric-label">
-                    Incorrect Answers
-                </div>
-
-                <div class="metric-value">
-                    {{ total_incorrect }}
-                </div>
-            </div>
-
-
-            <div class="metric-card">
-                <div class="metric-label">
-                    Unanswered
-                </div>
-
-                <div class="metric-value">
-                    {{ total_unanswered }}
-                </div>
-            </div>
-
-
-            <div class="metric-card">
-                <div class="metric-label">
-                    Overall Accuracy
-                </div>
-
-                <div class="metric-value">
-                    {{ accuracy }}%
-                </div>
-            </div>
-
-        </div>
-
-    </section>
-
-
-    <!-- Subject Performance -->
-    <section class="section">
-
-        <h3>Subject Performance</h3>
-
-        {% if subject_performance %}
-
-            <div class="table-wrapper">
-
-                <table>
-
-                    <thead>
-                        <tr>
-                            <th>Subject</th>
-                            <th>Attempts</th>
-                            <th>Questions</th>
-                            <th>Correct</th>
-                            <th>Incorrect</th>
-                            <th>Unanswered</th>
-                            <th>Accuracy</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-
-                        {% for item in subject_performance %}
-
-                            <tr>
-                                <td>{{ item.name }}</td>
-                                <td>{{ item.attempts }}</td>
-                                <td>{{ item.questions }}</td>
-                                <td>{{ item.correct }}</td>
-                                <td>{{ item.incorrect }}</td>
-                                <td>{{ item.unanswered }}</td>
-                                <td>{{ item.accuracy }}%</td>
-                            </tr>
-
-                        {% endfor %}
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
-        {% else %}
-
-            <div class="empty-state">
-                <p>
-                    You do not have enough completed practice data
-                    to display subject performance yet.
-                </p>
-            </div>
-
-        {% endif %}
-
-    </section>
-
-
-    <!-- Topic Performance -->
-    <section class="section">
-
-        <h3>Topic Performance</h3>
-
-        {% if topic_performance %}
-
-            <div class="table-wrapper">
-
-                <table>
-
-                    <thead>
-                        <tr>
-                            <th>Subject</th>
-                            <th>Topic</th>
-                            <th>Attempts</th>
-                            <th>Questions</th>
-                            <th>Correct</th>
-                            <th>Incorrect</th>
-                            <th>Unanswered</th>
-                            <th>Accuracy</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-
-                        {% for item in topic_performance %}
-
-                            <tr>
-                                <td>{{ item.subject }}</td>
-                                <td>{{ item.name }}</td>
-                                <td>{{ item.attempts }}</td>
-                                <td>{{ item.questions }}</td>
-                                <td>{{ item.correct }}</td>
-                                <td>{{ item.incorrect }}</td>
-                                <td>{{ item.unanswered }}</td>
-                                <td>{{ item.accuracy }}%</td>
-                            </tr>
-
-                        {% endfor %}
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
-        {% else %}
-
-            <div class="empty-state">
-                <p>
-                    Complete some practice sessions to start seeing
-                    topic-level performance.
-                </p>
-            </div>
-
-        {% endif %}
-
-    </section>
-
-
-    <!-- Practice History -->
-    <section class="section">
-
-        <h3>Practice History</h3>
 
         {% if practice_history %}
 
             <div class="table-wrapper">
 
-                <table class="history-table">
+                <table class="practice-history-table">
 
                     <thead>
 
                         <tr>
+
                             <th>Type</th>
                             <th>Subject</th>
                             <th>Topic</th>
@@ -453,6 +115,7 @@
                             <th>Unanswered</th>
                             <th>Accuracy</th>
                             <th>Completed</th>
+
                         </tr>
 
                     </thead>
@@ -460,54 +123,76 @@
 
                     <tbody>
 
-                        {% for item in practice_history %}
+                        {% for attempt in practice_history %}
 
                             <tr>
 
                                 <td>
-                                    {{ item.type }}
+                                    {{ attempt.mode|title }}
                                 </td>
+
 
                                 <td>
-                                    {{ item.subject }}
-                                </td>
 
-                                <td>
-                                    {{ item.topic }}
-                                </td>
-
-                                <td>
-                                    {{ item.subtopic }}
-                                </td>
-
-                                <td class="score-cell">
-                                    {{ item.score }}/{{ item.total_questions }}
-                                </td>
-
-                                <td>
-                                    {{ item.incorrect }}
-                                </td>
-
-                                <td>
-                                    {{ item.unanswered }}
-                                </td>
-
-                                <td class="accuracy-cell">
-
-                                    {% if item.total_questions %}
-                                        {{ item.accuracy }}%
+                                    {% if attempt.subject %}
+                                        {{ attempt.subject.name }}
                                     {% else %}
                                         —
                                     {% endif %}
 
                                 </td>
 
-                                <td class="completed-cell">
-                                    {% if item.completed %}
-                                        {{ item.completed|date:"d M Y, h:i A" }}
+
+                                <td>
+
+                                    {% if attempt.topic %}
+                                        {{ attempt.topic.name }}
                                     {% else %}
                                         —
                                     {% endif %}
+
+                                </td>
+
+
+                                <td>
+
+                                    {% if attempt.subtopic %}
+                                        {{ attempt.subtopic.name }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+
+                                </td>
+
+
+                                <td>
+                                    {{ attempt.score }}%
+                                </td>
+
+
+                                <td>
+                                    {{ attempt.incorrect_count }}
+                                </td>
+
+
+                                <td>
+                                    {{ attempt.unanswered_count }}
+                                </td>
+
+
+                                <td>
+                                    {{ attempt.accuracy }}%
+                                </td>
+
+
+                                <td>
+
+                                    {% if attempt.submitted_at %}
+                                        {{ attempt.submitted_at|date:"M d, Y H:i" }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+
                                 </td>
 
                             </tr>
@@ -523,13 +208,77 @@
         {% else %}
 
             <div class="empty-state">
+
+                <h3>No practice history yet</h3>
+
                 <p>
-                    You have not completed any practice yet.
-                    Your practice history will appear here.
+                    Complete your first practice session and your
+                    performance will appear here.
                 </p>
+
+                <a
+                    href="{% url 'practice_setup' %}"
+                    class="button primary"
+                >
+                    Start Your First Practice
+                </a>
+
             </div>
 
         {% endif %}
+
+    </section>
+
+
+    <section class="dashboard-section">
+
+        <div class="section-header">
+
+            <div>
+
+                <h2>Continue Learning</h2>
+
+                <p>
+                    Keep practising consistently to improve your
+                    performance.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="dashboard-actions">
+
+            <a
+                href="{% url 'practice_setup' %}"
+                class="dashboard-action-card"
+            >
+
+                <h3>Practice Questions</h3>
+
+                <p>
+                    Choose a subject, topic, difficulty and question
+                    source.
+                </p>
+
+            </a>
+
+
+            <a
+                href="{% url 'practice_setup' %}"
+                class="dashboard-action-card"
+            >
+
+                <h3>Take an Exam</h3>
+
+                <p>
+                    Start a timed normal exam and test your readiness.
+                </p>
+
+            </a>
+
+        </div>
 
     </section>
 

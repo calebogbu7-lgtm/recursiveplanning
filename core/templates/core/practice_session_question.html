@@ -1,27 +1,15 @@
 {% extends "core/base.html" %}
 
-{% block title %}
-    {% if session.mode == "normal_exam" %}
-        Normal Exam
-    {% else %}
-        Practice
-    {% endif %}
-{% endblock %}
-
 {% block content %}
 
-<div class="practice-session">
+<div class="container">
 
-    <div class="session-header">
-
+    <div class="exam-header">
         <div>
-            {% if session.mode == "normal_exam" %}
-                <h1>Normal Exam</h1>
-                <p>Answer the questions before the time runs out.</p>
-            {% else %}
-                <h1>Practice</h1>
-                <p>Work through the questions at your own pace.</p>
-            {% endif %}
+            <h1>{{ session.mode|title }} Exam</h1>
+            <p>
+                Question {{ session_question.position }} of {{ total_questions }}
+            </p>
         </div>
 
         {% if session.mode == "normal_exam" %}
@@ -30,36 +18,87 @@
                 <strong id="timer">--:--</strong>
             </div>
         {% endif %}
+    </div>
+
+
+    <div class="exam-progress">
+
+        <div>
+            <strong>{{ answered_count }}</strong>
+            <span>Answered</span>
+        </div>
+
+        <div>
+            <strong>{{ unanswered_count }}</strong>
+            <span>Unanswered</span>
+        </div>
+
+        <div>
+            <strong>{{ total_questions }}</strong>
+            <span>Total</span>
+        </div>
 
     </div>
 
 
-    <div class="session-info">
+    <!-- Question state is stored here so JavaScript does not need
+         Django template conditions inside the script. -->
 
-        <span>
-            Question {{ position }} of {{ total_questions }}
-        </span>
+    <div
+        id="question-state"
+        data-current-answered="{% if session_question.selected_option %}true{% else %}false{% endif %}"
+        data-answered-count="{{ answered_count }}"
+        data-total="{{ total_questions }}"
+    ></div>
 
-        <span>
-            Answered:
-            <strong>
-                {{ answered_count }}
-            </strong>
-            / {{ total_questions }}
-        </span>
+
+    <div class="question-navigator">
+
+        <h2>Questions</h2>
+
+        <div class="question-numbers">
+
+            {% for item in navigator %}
+
+                <a
+                    href="{% url 'practice_session_question' session.id item.position %}"
+                    class="
+                        question-number
+                        {% if item.position == session_question.position %}current{% endif %}
+                        {% if item.answered %}answered{% endif %}
+                    "
+                >
+                    {{ item.position }}
+                </a>
+
+            {% endfor %}
+
+        </div>
 
     </div>
 
 
     <div class="question-card">
 
-        <div class="question-number">
-            Question {{ position }}
+        <div class="question-card-header">
+
+            <span>
+                Question {{ session_question.position }}
+            </span>
+
+            {% if session_question.question.difficulty %}
+                <span>
+                    {{ session_question.question.get_difficulty_display }}
+                </span>
+            {% endif %}
+
         </div>
 
 
         <div class="question-text">
-            {{ question.text|linebreaks }}
+
+            {{ session_question.question.text|linebreaks }}
+
         </div>
 
 
@@ -70,10 +109,24 @@
 
             {% csrf_token %}
 
+            <input
+                type="hidden"
+                name="action"
+                id="form-action"
+                value=""
+            >
 
-            <div class="options">
+            <input
+                type="hidden"
+                name="confirm_submit"
+                id="confirm-submit"
+                value="no"
+            >
 
-                <label class="option">
+
+            <div class="answer-options">
+
+                <label class="answer-option">
 
                     <input
                         type="radio"
@@ -84,15 +137,16 @@
                         {% endif %}
                     >
 
-                    <span>
-                        <strong>A.</strong>
-                        {{ question.option_a }}
+                    <span class="option-letter">A</span>
+
+                    <span class="option-text">
+                        {{ session_question.question.option_a }}
                     </span>
 
                 </label>
 
 
-                <label class="option">
+                <label class="answer-option">
 
                     <input
                         type="radio"
@@ -103,15 +157,16 @@
                         {% endif %}
                     >
 
-                    <span>
-                        <strong>B.</strong>
-                        {{ question.option_b }}
+                    <span class="option-letter">B</span>
+
+                    <span class="option-text">
+                        {{ session_question.question.option_b }}
                     </span>
 
                 </label>
 
 
-                <label class="option">
+                <label class="answer-option">
 
                     <input
                         type="radio"
@@ -122,15 +177,16 @@
                         {% endif %}
                     >
 
-                    <span>
-                        <strong>C.</strong>
-                        {{ question.option_c }}
+                    <span class="option-letter">C</span>
+
+                    <span class="option-text">
+                        {{ session_question.question.option_c }}
                     </span>
 
                 </label>
 
 
-                <label class="option">
+                <label class="answer-option">
 
                     <input
                         type="radio"
@@ -141,9 +197,10 @@
                         {% endif %}
                     >
 
-                    <span>
-                        <strong>D.</strong>
-                        {{ question.option_d }}
+                    <span class="option-letter">D</span>
+
+                    <span class="option-text">
+                        {{ session_question.question.option_d }}
                     </span>
 
                 </label>
@@ -151,14 +208,15 @@
             </div>
 
 
-            <div class="session-actions">
+            <div class="question-actions">
 
-                {% if not is_first_question %}
+                {% if session_question.position > 1 %}
 
                     <button
                         type="submit"
                         name="action"
                         value="previous"
+                        class="button secondary"
                     >
                         Previous
                     </button>
@@ -170,12 +228,13 @@
                 {% endif %}
 
 
-                {% if not is_last_question %}
+                {% if session_question.position < total_questions %}
 
                     <button
                         type="submit"
                         name="action"
                         value="next"
+                        class="button primary"
                     >
                         Next
                     </button>
@@ -183,12 +242,11 @@
                 {% else %}
 
                     <button
-                        type="submit"
-                        name="action"
-                        value="submit"
-                        id="submit-button"
+                        type="button"
+                        id="submit-exam-button"
+                        class="button danger"
                     >
-                        Submit
+                        Submit Exam
                     </button>
 
                 {% endif %}
@@ -197,258 +255,349 @@
 
         </form>
 
+
+        <form
+            method="post"
+            action="{% url 'toggle_bookmark' session_question.question.id %}"
+            class="bookmark-form"
+        >
+
+            {% csrf_token %}
+
+            <input
+                type="hidden"
+                name="next"
+                value="{{ request.path }}"
+            >
+
+            <button
+                type="submit"
+                class="bookmark-button"
+            >
+                {% if is_bookmarked %}
+                    Remove Bookmark
+                {% else %}
+                    Bookmark Question
+                {% endif %}
+            </button>
+
+        </form>
+
+    </div>
+
+
+    {% if session_question.position < total_questions %}
+
+        <div class="submit-section">
+
+            <button
+                type="button"
+                id="submit-exam-button"
+                class="button danger"
+            >
+                Submit Exam
+            </button>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+
+<!-- Submit confirmation modal -->
+
+<div
+    id="submit-modal"
+    class="modal"
+    hidden
+>
+
+    <div class="modal-content">
+
+        <h2>Submit Exam?</h2>
+
+        <p id="submit-message"></p>
+
+        <div class="modal-actions">
+
+            <button
+                type="button"
+                id="cancel-submit"
+                class="button secondary"
+            >
+                Continue Exam
+            </button>
+
+            <button
+                type="button"
+                id="confirm-submit-button"
+                class="button danger"
+            >
+                Submit Exam
+            </button>
+
+        </div>
+
     </div>
 
 </div>
 
 
-{% if session.mode == "normal_exam" and session.ends_at %}
+{% if session.mode == "normal_exam" %}
 
 <script>
+
 (function () {
 
-    const timerElement =
-        document.getElementById("timer");
+    const timerElement = document.getElementById("timer");
 
-    const form =
-        document.getElementById("question-form");
-
-    const endsAt =
-        new Date(
-            "{{ session.ends_at|date:'c' }}"
-        ).getTime();
-
-    let submitted = false;
-
-
-    function submitExamAutomatically() {
-
-        if (submitted) {
-            return;
-        }
-
-        submitted = true;
-
-        const input =
-            document.createElement("input");
-
-        input.type = "hidden";
-        input.name = "action";
-        input.value = "submit";
-
-        form.appendChild(input);
-
-        form.submit();
+    if (!timerElement) {
+        return;
     }
 
+    let remainingSeconds = Number(
+        "{{ remaining_seconds|default:0 }}"
+    );
 
     function updateTimer() {
 
-        const now = Date.now();
-
-        const remaining =
-            endsAt - now;
-
-
-        if (remaining <= 0) {
-
-            timerElement.textContent =
-                "00:00";
-
-            submitExamAutomatically();
-
-            return;
+        if (remainingSeconds < 0) {
+            remainingSeconds = 0;
         }
 
+        const minutes = Math.floor(
+            remainingSeconds / 60
+        );
 
-        const totalSeconds =
-            Math.floor(
-                remaining / 1000
-            );
-
-
-        const minutes =
-            Math.floor(
-                totalSeconds / 60
-            );
-
-
-        const seconds =
-            totalSeconds % 60;
-
+        const seconds = remainingSeconds % 60;
 
         timerElement.textContent =
             String(minutes).padStart(2, "0")
             + ":"
             + String(seconds).padStart(2, "0");
-    }
 
+        if (remainingSeconds <= 0) {
+
+            const form =
+                document.getElementById("question-form");
+
+            if (form) {
+
+                const actionInput =
+                    document.getElementById("form-action");
+
+                if (actionInput) {
+                    actionInput.value = "submit";
+                }
+
+                const confirmInput =
+                    document.getElementById("confirm-submit");
+
+                if (confirmInput) {
+                    confirmInput.value = "yes";
+                }
+
+                form.submit();
+            }
+
+            return;
+        }
+
+        remainingSeconds -= 1;
+
+        window.setTimeout(
+            updateTimer,
+            1000
+        );
+    }
 
     updateTimer();
 
-
-    const timerInterval =
-        setInterval(
-            function () {
-
-                updateTimer();
-
-                if (submitted) {
-                    clearInterval(timerInterval);
-                }
-
-            },
-            1000
-        );
-
 })();
+
 </script>
 
 {% endif %}
 
 
-<style>
+<script>
 
-.practice-session {
-    max-width: 900px;
-    margin: 0 auto;
-}
+(function () {
 
+    const state =
+        document.getElementById("question-state");
 
-.session-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 20px;
-    margin-bottom: 20px;
-}
+    const form =
+        document.getElementById("question-form");
 
+    const submitButtons =
+        document.querySelectorAll("#submit-exam-button");
 
-.session-header h1 {
-    margin-bottom: 5px;
-}
+    const modal =
+        document.getElementById("submit-modal");
 
+    const message =
+        document.getElementById("submit-message");
 
-.session-header p {
-    margin-top: 0;
-}
+    const cancelButton =
+        document.getElementById("cancel-submit");
 
+    const confirmButton =
+        document.getElementById("confirm-submit-button");
 
-.exam-timer {
-    min-width: 130px;
-    padding: 12px 16px;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    text-align: center;
-}
+    const actionInput =
+        document.getElementById("form-action");
+
+    const confirmInput =
+        document.getElementById("confirm-submit");
 
 
-.exam-timer span {
-    display: block;
-    font-size: 13px;
-    margin-bottom: 4px;
-}
-
-
-.exam-timer strong {
-    font-size: 24px;
-}
-
-
-.session-info {
-    display: flex;
-    justify-content: space-between;
-    gap: 15px;
-    margin-bottom: 20px;
-    padding: 12px 15px;
-    background: #f5f5f5;
-    border-radius: 8px;
-}
-
-
-.question-card {
-    padding: 25px;
-    border: 1px solid #ddd;
-    border-radius: 10px;
-    background: #fff;
-}
-
-
-.question-number {
-    font-weight: bold;
-    margin-bottom: 15px;
-}
-
-
-.question-text {
-    font-size: 18px;
-    line-height: 1.6;
-    margin-bottom: 25px;
-}
-
-
-.options {
-    display: grid;
-    gap: 12px;
-}
-
-
-.option {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    padding: 14px;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    cursor: pointer;
-}
-
-
-.option:hover {
-    background: #f7f7f7;
-}
-
-
-.option input {
-    margin-top: 4px;
-}
-
-
-.session-actions {
-    display: flex;
-    justify-content: space-between;
-    gap: 10px;
-    margin-top: 25px;
-}
-
-
-.session-actions button {
-    padding: 10px 18px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    cursor: pointer;
-}
-
-
-@media (max-width: 600px) {
-
-    .session-header {
-        flex-direction: column;
-        align-items: stretch;
+    if (
+        !state ||
+        !form ||
+        !modal ||
+        !message ||
+        !cancelButton ||
+        !confirmButton ||
+        !actionInput ||
+        !confirmInput
+    ) {
+        return;
     }
 
 
-    .session-info {
-        flex-direction: column;
+    const totalQuestions =
+        Number(state.dataset.total);
+
+    const savedAnsweredCount =
+        Number(state.dataset.answeredCount);
+
+    const currentQuestionAlreadyAnswered =
+        state.dataset.currentAnswered === "true";
+
+
+    function getCurrentSelection() {
+
+        const selected =
+            form.querySelector(
+                'input[name="selected_option"]:checked'
+            );
+
+        if (!selected) {
+            return null;
+        }
+
+        return selected.value;
     }
 
 
-    .question-card {
-        padding: 18px;
+    function getAnsweredCount() {
+
+        let count = savedAnsweredCount;
+
+        const currentSelection =
+            getCurrentSelection();
+
+        if (
+            !currentQuestionAlreadyAnswered &&
+            currentSelection
+        ) {
+            count += 1;
+        }
+
+        return count;
     }
 
-}
 
-</style>
+    function openSubmitModal() {
+
+        const answeredCount =
+            getAnsweredCount();
+
+        const unansweredCount =
+            Math.max(
+                totalQuestions - answeredCount,
+                0
+            );
+
+
+        if (unansweredCount === 0) {
+
+            message.textContent =
+                "All questions have been answered. Are you sure you want to submit?";
+
+        } else {
+
+            message.textContent =
+                "You have answered "
+                + answeredCount
+                + " of "
+                + totalQuestions
+                + " questions. "
+                + unansweredCount
+                + " questions remain unanswered. Are you sure you want to submit?";
+
+        }
+
+
+        modal.hidden = false;
+
+    }
+
+
+    submitButtons.forEach(function (button) {
+
+        button.addEventListener(
+            "click",
+            function () {
+
+                openSubmitModal();
+
+            }
+        );
+
+    });
+
+
+    cancelButton.addEventListener(
+        "click",
+        function () {
+
+            modal.hidden = true;
+
+        }
+    );
+
+
+    confirmButton.addEventListener(
+        "click",
+        function () {
+
+            actionInput.value = "submit";
+
+            confirmInput.value = "yes";
+
+            form.submit();
+
+        }
+    );
+
+
+    modal.addEventListener(
+        "click",
+        function (event) {
+
+            if (event.target === modal) {
+                modal.hidden = true;
+            }
+
+        }
+    );
+
+
+})();
+
+</script>
 
 {% endblock %}

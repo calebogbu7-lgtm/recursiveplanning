@@ -1,77 +1,152 @@
 from django import forms
-from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.models import User
 
 from .models import (
     ExamYear,
-    Question,
-    StudentProfile,
     Subject,
-    Subtopic,
     Topic,
+    Subtopic,
 )
 
 
-class StudentRegistrationForm(UserCreationForm):
-    full_name = forms.CharField(max_length=150)
-    email = forms.EmailField()
+class StudentLoginForm(AuthenticationForm):
+    username = forms.CharField(
+        widget=forms.TextInput(
+            attrs={
+                "placeholder": "Enter your username",
+                "autocomplete": "username",
+            }
+        )
+    )
+
+    password = forms.CharField(
+        widget=forms.PasswordInput(
+            attrs={
+                "placeholder": "Enter your password",
+                "autocomplete": "current-password",
+            }
+        )
+    )
+
+
+class StudentRegistrationForm(forms.ModelForm):
+    password1 = forms.CharField(
+        label="Password",
+        widget=forms.PasswordInput(
+            attrs={
+                "placeholder": "Create a password",
+                "autocomplete": "new-password",
+            }
+        ),
+    )
+
+    password2 = forms.CharField(
+        label="Confirm Password",
+        widget=forms.PasswordInput(
+            attrs={
+                "placeholder": "Confirm your password",
+                "autocomplete": "new-password",
+            }
+        ),
+    )
+
+    exam_year = forms.ModelChoiceField(
+        queryset=ExamYear.objects.none(),
+        required=False,
+        empty_label="Select your JAMB exam year",
+    )
 
     class Meta:
         model = User
-        fields = [
-            "full_name",
+        fields = (
             "username",
-            "email",
             "password1",
             "password2",
-        ]
+            "exam_year",
+        )
+
+        widgets = {
+            "username": forms.TextInput(
+                attrs={
+                    "placeholder": "Choose a username",
+                    "autocomplete": "username",
+                }
+            ),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.fields["exam_year"].queryset = ExamYear.objects.all().order_by(
+            "-year"
+        )
 
     def clean_username(self):
         username = self.cleaned_data["username"].strip()
 
-        if " " in username:
+        if not username:
             raise forms.ValidationError(
-                "Username cannot contain spaces."
+                "Username is required."
             )
 
-        if User.objects.filter(
-            username__iexact=username
-        ).exists():
+        if User.objects.filter(username__iexact=username).exists():
             raise forms.ValidationError(
-                "This username is already taken."
+                "A user with this username already exists."
             )
 
         return username
 
-    def clean_email(self):
-        email = self.cleaned_data["email"].strip()
+    def clean(self):
+        cleaned_data = super().clean()
 
-        if User.objects.filter(
-            email__iexact=email
-        ).exists():
-            raise forms.ValidationError(
-                "An account with this email already exists."
+        password1 = cleaned_data.get("password1")
+        password2 = cleaned_data.get("password2")
+
+        if password1 and password2 and password1 != password2:
+            self.add_error(
+                "password2",
+                "The passwords do not match.",
             )
 
-        return email
+        return cleaned_data
 
     def save(self, commit=True):
         user = super().save(commit=False)
 
-        user.first_name = self.cleaned_data["full_name"].strip()
-        user.email = self.cleaned_data["email"].strip()
+        user.set_password(
+            self.cleaned_data["password1"]
+        )
 
         if commit:
             user.save()
-            StudentProfile.objects.create(user=user)
 
         return user
 
 
 class PracticeSelectionForm(forms.Form):
+
     MODE_CHOICES = [
         ("practice", "Practice Mode"),
         ("normal_exam", "Normal Exam Mode"),
+    ]
+
+    SOURCE_CHOICES = [
+        ("all", "All Questions"),
+        ("past", "Past Questions"),
+        ("model", "Model Questions"),
+    ]
+
+    ORDER_CHOICES = [
+        ("sequential", "Sequential"),
+        ("random", "Random"),
+    ]
+
+    DIFFICULTY_CHOICES = [
+        ("", "All Difficulties"),
+        ("easy", "Easy"),
+        ("medium", "Medium"),
+        ("hard", "Hard"),
     ]
 
     DURATION_CHOICES = [
@@ -83,37 +158,20 @@ class PracticeSelectionForm(forms.Form):
         (120, "120 minutes"),
     ]
 
-    SOURCE_TYPE_CHOICES = [
-        ("all", "All Questions"),
-        ("past_question", "Past Questions"),
-        ("model_question", "Model Questions"),
-    ]
-
-    DIFFICULTY_CHOICES = [
-        ("", "All Difficulties"),
-        ("easy", "Easy"),
-        ("medium", "Medium"),
-        ("hard", "Hard"),
-    ]
-
-    ORDER_CHOICES = [
-        ("sequential", "Sequential"),
-        ("random", "Random"),
-    ]
-
     mode = forms.ChoiceField(
         choices=MODE_CHOICES,
         initial="practice",
+        widget=forms.Select(),
     )
 
     exam_year = forms.ModelChoiceField(
-        queryset=ExamYear.objects.all(),
+        queryset=ExamYear.objects.none(),
         required=False,
-        empty_label="Choose exam year (optional)",
+        empty_label="All available years",
     )
 
     subject = forms.ModelChoiceField(
-        queryset=Subject.objects.all().order_by("name"),
+        queryset=Subject.objects.none(),
         required=False,
         empty_label="All subjects",
     )
@@ -131,79 +189,66 @@ class PracticeSelectionForm(forms.Form):
     )
 
     source_type = forms.ChoiceField(
-        choices=SOURCE_TYPE_CHOICES,
+        choices=SOURCE_CHOICES,
         initial="all",
     )
 
     source_year = forms.IntegerField(
         required=False,
         min_value=1900,
-        label="Past-question year",
+        widget=forms.NumberInput(
+            attrs={
+                "placeholder": "Example: 2025",
+            }
+        ),
     )
 
     difficulty = forms.ChoiceField(
         choices=DIFFICULTY_CHOICES,
         required=False,
+        initial="",
     )
 
-    number_of_questions = forms.IntegerField(
-        required=True,
+    question_count = forms.IntegerField(
         min_value=1,
-        label="Number of questions",
+        max_value=200,
+        initial=20,
     )
 
     order = forms.ChoiceField(
         choices=ORDER_CHOICES,
-        initial="random",
+        initial="sequential",
     )
 
     duration_minutes = forms.TypedChoiceField(
-        choices=[("", "Choose duration")] + DURATION_CHOICES,
+        choices=DURATION_CHOICES,
+        coerce=int,
         required=False,
-        coerce=lambda value: int(value) if value else None,
-        label="Exam duration",
+        initial=30,
     )
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        published_questions = Question.objects.filter(
-            status="published"
+        self.fields["exam_year"].queryset = (
+            ExamYear.objects.all().order_by("-year")
         )
 
-        self.fields["topic"].queryset = Topic.objects.filter(
-            syllabus_version__subject__in=Subject.objects.all()
-        ).distinct().order_by("name")
-
-        self.fields["subtopic"].queryset = Subtopic.objects.filter(
-            topic__in=self.fields["topic"].queryset
-        ).distinct().order_by("name")
-
-        if self.is_bound:
-            subject_id = self.data.get("subject")
-            topic_id = self.data.get("topic")
-
-            if subject_id:
-                self.fields["topic"].queryset = (
-                    Topic.objects.filter(
-                        syllabus_version__subject_id=subject_id
-                    ).order_by("name")
-                )
-
-            if topic_id:
-                self.fields["subtopic"].queryset = (
-                    Subtopic.objects.filter(
-                        topic_id=topic_id
-                    ).order_by("name")
-                )
-
         self.fields["subject"].queryset = (
-            Subject.objects.filter(
-                syllabus_versions__topics__subtopics__questions__in=(
-                    published_questions
-                )
-            )
-            .distinct()
+            Subject.objects.all()
+            .select_related("category")
+            .order_by("name")
+        )
+
+        self.fields["topic"].queryset = (
+            Topic.objects.all()
+            .select_related("subject")
+            .order_by("name")
+        )
+
+        self.fields["subtopic"].queryset = (
+            Subtopic.objects.all()
+            .select_related("topic")
             .order_by("name")
         )
 
@@ -211,69 +256,55 @@ class PracticeSelectionForm(forms.Form):
         cleaned_data = super().clean()
 
         mode = cleaned_data.get("mode")
-        exam_year = cleaned_data.get("exam_year")
         subject = cleaned_data.get("subject")
         topic = cleaned_data.get("topic")
         subtopic = cleaned_data.get("subtopic")
         source_type = cleaned_data.get("source_type")
         source_year = cleaned_data.get("source_year")
-        duration = cleaned_data.get("duration_minutes")
+        duration_minutes = cleaned_data.get("duration_minutes")
 
-        if mode == "normal_exam":
-            if not subject:
-                self.add_error(
-                    "subject",
-                    "Choose a subject for Normal Exam Mode.",
-                )
+        if mode == "normal_exam" and not subject:
+            self.add_error(
+                "subject",
+                "Select a subject for Normal Exam Mode.",
+            )
 
-            if not duration:
-                self.add_error(
-                    "duration_minutes",
-                    "Choose a duration for Normal Exam Mode.",
-                )
+        if mode == "normal_exam" and not duration_minutes:
+            self.add_error(
+                "duration_minutes",
+                "Select an exam duration.",
+            )
 
         if topic and subject:
-            if topic.syllabus_version.subject_id != subject.id:
+            if topic.subject_id != subject.id:
                 self.add_error(
                     "topic",
-                    "The selected topic does not belong to this subject.",
+                    "The selected topic does not belong to the selected subject.",
                 )
 
         if subtopic and topic:
             if subtopic.topic_id != topic.id:
                 self.add_error(
                     "subtopic",
-                    "The selected subtopic does not belong to this topic.",
+                    "The selected subtopic does not belong to the selected topic.",
                 )
 
         if subtopic and not topic:
             self.add_error(
                 "subtopic",
-                "Choose its topic first.",
+                "Select a topic before selecting a subtopic.",
             )
 
-        if topic and not subject:
-            self.add_error(
-                "topic",
-                "Choose its subject first.",
-            )
-
-        if source_type == "past_question" and not source_year:
-            # A source year is optional when selecting all past-question years.
-            pass
-
-        if source_type == "model_question" and source_year:
+        if source_type == "past" and not source_year:
             self.add_error(
                 "source_year",
-                "Model questions do not have a past-question year.",
+                "Enter the year for past questions.",
             )
 
-        if exam_year and not ExamYear.objects.filter(
-            pk=exam_year.pk
-        ).exists():
+        if source_type != "past" and source_year:
             self.add_error(
-                "exam_year",
-                "Select a valid exam year.",
+                "source_year",
+                "Source year can only be used with past questions.",
             )
 
         return cleaned_data

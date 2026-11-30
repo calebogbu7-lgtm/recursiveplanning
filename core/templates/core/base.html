@@ -1,69 +1,88 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>{% block title %}JAMB Practice{% endblock %}</title>
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        {% block title %}
+            JAMB Practice Platform
+        {% endblock %}
+    </title>
+
 </head>
+
 
 <body>
 
-    <header>
+    <header class="site-header">
 
-        <h1>JAMB Practice Platform</h1>
+        <nav class="site-nav">
 
-        <nav>
+            <div class="nav-brand">
 
-            <a href="{% url 'home' %}">Home</a>
-            |
-            <a href="{% url 'practice' %}">Practice</a>
-
-            {% if request.user.is_authenticated %}
-
-                |
-                <a href="{% url 'student_dashboard' %}">
-                    Dashboard
+                <a href="{% url 'home' %}">
+                    JAMB Practice Platform
                 </a>
 
-                |
+            </div>
 
-                <form
-                    method="post"
-                    action="{% url 'student_logout' %}"
-                    style="display: inline;"
-                >
-                    {% csrf_token %}
 
-                    <button type="submit">
-                        Logout
-                    </button>
-                </form>
+            <div class="nav-links">
 
-                {% if request.user.is_staff %}
-                    |
-                    <a href="/admin/">
-                        Admin
+                {% if request.user.is_authenticated %}
+
+                    <a href="{% url 'home' %}">
+                        Home
                     </a>
+
+                    <a href="{% url 'practice_setup' %}">
+                        Practice
+                    </a>
+
+                    <a href="{% url 'student_dashboard' %}">
+                        Dashboard
+                    </a>
+
+                    <form
+                        method="post"
+                        action="{% url 'student_logout' %}"
+                        class="logout-form"
+                    >
+
+                        {% csrf_token %}
+
+                        <button type="submit">
+                            Logout
+                        </button>
+
+                    </form>
+
+                {% else %}
+
+                    <a href="{% url 'home' %}">
+                        Home
+                    </a>
+
+                    <a href="{% url 'student_login' %}">
+                        Login
+                    </a>
+
+                    <a href="{% url 'register' %}">
+                        Register
+                    </a>
+
                 {% endif %}
 
-            {% else %}
-
-                |
-                <a href="{% url 'student_login' %}">
-                    Login
-                </a>
-
-                |
-                <a href="{% url 'register' %}">
-                    Register
-                </a>
-
-            {% endif %}
+            </div>
 
         </nav>
-
-        <hr>
 
     </header>
 
@@ -72,20 +91,35 @@
 
         {% if messages %}
 
-            {% for message in messages %}
+            <div class="messages">
 
-                <p>{{ message }}</p>
+                {% for message in messages %}
 
-            {% endfor %}
+                    <div class="message {{ message.tags }}">
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+
+            </div>
 
         {% endif %}
 
 
         {% block content %}
-
         {% endblock %}
 
     </main>
 
+
+    <footer class="site-footer">
+
+        <p>
+            JAMB Practice Platform
+        </p>
+
+    </footer>
+
 </body>
+
 </html>
