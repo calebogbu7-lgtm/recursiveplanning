@@ -4,67 +4,237 @@
     JAMB Practice Platform
 {% endblock %}
 
-
 {% block content %}
 
-<div class="container">
+<div class="home-page">
 
-    <section class="hero-section">
+    <!-- HERO -->
 
-        <div class="hero-content">
+    <section class="home-hero">
 
-            <span class="hero-label">
-                JAMB PREPARATION
-            </span>
+        <div class="hero-glow hero-glow-one"></div>
+        <div class="hero-glow hero-glow-two"></div>
 
-            <h1>
-                Prepare Smarter.
-                Practise Better.
-                Perform With Confidence.
-            </h1>
+        <div class="container hero-container">
 
-            <p>
-                Build your JAMB readiness with structured practice,
-                realistic exam sessions, performance tracking and
-                detailed question review.
-            </p>
+            <div class="hero-content">
+
+                <div class="hero-badge">
+                    <span class="hero-badge-dot"></span>
+                    JAMB PREPARATION PLATFORM
+                </div>
+
+                <h1>
+                    Prepare Smarter.
+                    <span>Practise Better.</span>
+                    Perform With Confidence.
+                </h1>
+
+                <p class="hero-description">
+                    Build your JAMB readiness through structured practice,
+                    realistic exam sessions, detailed review and measurable
+                    performance tracking.
+                </p>
+
+                <div class="hero-actions">
+
+                    {% if request.user.is_authenticated %}
+
+                        <a
+                            href="{% url 'practice_setup' %}"
+                            class="home-button home-button-primary"
+                        >
+                            Start Practising
+                            <span>→</span>
+                        </a>
+
+                        <a
+                            href="{% url 'student_dashboard' %}"
+                            class="home-button home-button-secondary"
+                        >
+                            View Dashboard
+                        </a>
+
+                    {% else %}
+
+                        <a
+                            href="{% url 'register' %}"
+                            class="home-button home-button-primary"
+                        >
+                            Create Free Account
+                            <span>→</span>
+                        </a>
+
+                        <a
+                            href="{% url 'student_login' %}"
+                            class="home-button home-button-secondary"
+                        >
+                            Login
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+                <div class="hero-trust">
+
+                    <div class="trust-item">
+                        <strong>Practice</strong>
+                        <span>By subject & topic</span>
+                    </div>
+
+                    <div class="trust-divider"></div>
+
+                    <div class="trust-item">
+                        <strong>Review</strong>
+                        <span>Understand your mistakes</span>
+                    </div>
+
+                    <div class="trust-divider"></div>
+
+                    <div class="trust-item">
+                        <strong>Improve</strong>
+                        <span>Track your progress</span>
+                    </div>
+
+                </div>
+
+            </div>
 
 
-            <div class="hero-actions">
+            <!-- HERO VISUAL -->
 
-                {% if request.user.is_authenticated %}
+            <div class="hero-visual">
 
-                    <a
-                        href="{% url 'practice_setup' %}"
-                        class="button primary"
-                    >
-                        Start Practising
-                    </a>
+                <div class="hero-dashboard-card">
 
-                    <a
-                        href="{% url 'student_dashboard' %}"
-                        class="button secondary"
-                    >
-                        View Dashboard
-                    </a>
+                    <div class="mini-dashboard-header">
 
-                {% else %}
+                        <div>
+                            <span class="mini-label">
+                                YOUR PROGRESS
+                            </span>
 
-                    <a
-                        href="{% url 'register' %}"
-                        class="button primary"
-                    >
-                        Create Account
-                    </a>
+                            <h3>
+                                Keep improving
+                            </h3>
+                        </div>
 
-                    <a
-                        href="{% url 'student_login' %}"
-                        class="button secondary"
-                    >
-                        Login
-                    </a>
+                        <div class="mini-icon">
+                            ↗
+                        </div>
 
-                {% endif %}
+                    </div>
+
+
+                    <div class="mini-score">
+
+                        <div class="score-circle">
+                            <span>78</span>
+                            <small>%</small>
+                        </div>
+
+                        <div class="score-info">
+                            <strong>Overall Progress</strong>
+                            <span>You're making good progress.</span>
+                        </div>
+
+                    </div>
+
+
+                    <div class="mini-progress-list">
+
+                        <div class="mini-progress-item">
+
+                            <div class="progress-heading">
+                                <span>English</span>
+                                <strong>82%</strong>
+                            </div>
+
+                            <div class="progress-track">
+                                <div
+                                    class="progress-fill progress-green"
+                                    style="width: 82%;"
+                                ></div>
+                            </div>
+
+                        </div>
+
+
+                        <div class="mini-progress-item">
+
+                            <div class="progress-heading">
+                                <span>Physics</span>
+                                <strong>71%</strong>
+                            </div>
+
+                            <div class="progress-track">
+                                <div
+                                    class="progress-fill progress-blue"
+                                    style="width: 71%;"
+                                ></div>
+                            </div>
+
+                        </div>
+
+
+                        <div class="mini-progress-item">
+
+                            <div class="progress-heading">
+                                <span>Chemistry</span>
+                                <strong>88%</strong>
+                            </div>
+
+                            <div class="progress-track">
+                                <div
+                                    class="progress-fill progress-green"
+                                    style="width: 88%;"
+                                ></div>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="mini-bottom">
+
+                        <span>
+                            Keep practising consistently
+                        </span>
+
+                        <span class="mini-arrow">
+                            →
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <div class="floating-card floating-card-one">
+
+                    <span class="floating-icon">
+                        ✓
+                    </span>
+
+                    <div>
+                        <strong>Practice complete</strong>
+                        <small>Great work!</small>
+                    </div>
+
+                </div>
+
+
+                <div class="floating-card floating-card-two">
+
+                    <strong>+12</strong>
+
+                    <span>
+                        Questions practised
+                    </span>
+
+                </div>
 
             </div>
 
@@ -73,147 +243,120 @@
     </section>
 
 
-    <section class="features-section">
+    <!-- FEATURES -->
 
-        <div class="section-header">
+    <section class="home-section features-section">
 
-            <h2>
-                Everything You Need To Practise Effectively
-            </h2>
+        <div class="container">
 
-            <p>
-                A structured preparation environment designed around
-                consistent practice and measurable progress.
-            </p>
+            <div class="home-section-heading">
 
-        </div>
-
-
-        <div class="feature-grid">
-
-            <article class="feature-card">
-
-                <h3>
-                    Structured Practice
-                </h3>
-
-                <p>
-                    Practise by subject, topic, subtopic, difficulty
-                    and question source.
-                </p>
-
-            </article>
-
-
-            <article class="feature-card">
-
-                <h3>
-                    Exam Sessions
-                </h3>
-
-                <p>
-                    Take timed exam sessions with question navigation,
-                    answer tracking and submission controls.
-                </p>
-
-            </article>
-
-
-            <article class="feature-card">
-
-                <h3>
-                    Detailed Review
-                </h3>
-
-                <p>
-                    Review your answers after submission and understand
-                    the correct answer through explanations.
-                </p>
-
-            </article>
-
-
-            <article class="feature-card">
-
-                <h3>
-                    Performance Tracking
-                </h3>
-
-                <p>
-                    Monitor your attempts, accuracy, correct answers
-                    and unanswered questions from your dashboard.
-                </p>
-
-            </article>
-
-        </div>
-
-    </section>
-
-
-    <section class="how-it-works">
-
-        <div class="section-header">
-
-            <h2>
-                How It Works
-            </h2>
-
-        </div>
-
-
-        <div class="steps-grid">
-
-            <div class="step-card">
-
-                <span class="step-number">
-                    1
+                <span class="section-eyebrow">
+                    BUILT FOR EFFECTIVE PREPARATION
                 </span>
 
-                <h3>
-                    Choose Your Practice
-                </h3>
+                <h2>
+                    Everything you need to prepare with confidence.
+                </h2>
 
                 <p>
-                    Select the subject and the areas you want to
-                    practise.
+                    A structured preparation environment designed to help
+                    you practise consistently and understand your progress.
                 </p>
 
             </div>
 
 
-            <div class="step-card">
+            <div class="feature-grid">
 
-                <span class="step-number">
-                    2
-                </span>
+                <article class="modern-feature-card">
 
-                <h3>
-                    Answer Questions
-                </h3>
+                    <div class="feature-icon feature-icon-blue">
+                        01
+                    </div>
 
-                <p>
-                    Work through questions and move between them
-                    without losing your answers.
-                </p>
+                    <h3>
+                        Structured Practice
+                    </h3>
 
-            </div>
+                    <p>
+                        Choose subjects, topics, subtopics, difficulty
+                        levels and question sources that match the way
+                        you want to practise.
+                    </p>
+
+                    <span class="feature-link">
+                        Practise your way →
+                    </span>
+
+                </article>
 
 
-            <div class="step-card">
+                <article class="modern-feature-card">
 
-                <span class="step-number">
-                    3
-                </span>
+                    <div class="feature-icon feature-icon-purple">
+                        02
+                    </div>
 
-                <h3>
-                    Review Your Results
-                </h3>
+                    <h3>
+                        Realistic Exam Sessions
+                    </h3>
 
-                <p>
-                    See your score, accuracy, unanswered questions
-                    and detailed explanations.
-                </p>
+                    <p>
+                        Work through timed examination sessions with
+                        question navigation, answer tracking and proper
+                        submission controls.
+                    </p>
+
+                    <span class="feature-link">
+                        Test yourself →
+                    </span>
+
+                </article>
+
+
+                <article class="modern-feature-card">
+
+                    <div class="feature-icon feature-icon-green">
+                        03
+                    </div>
+
+                    <h3>
+                        Detailed Review
+                    </h3>
+
+                    <p>
+                        See what you got right, what you missed and
+                        understand the correct answers through explanations.
+                    </p>
+
+                    <span class="feature-link">
+                        Learn from mistakes →
+                    </span>
+
+                </article>
+
+
+                <article class="modern-feature-card">
+
+                    <div class="feature-icon feature-icon-orange">
+                        04
+                    </div>
+
+                    <h3>
+                        Performance Tracking
+                    </h3>
+
+                    <p>
+                        Monitor your attempts, accuracy, correct answers
+                        and unanswered questions as your preparation grows.
+                    </p>
+
+                    <span class="feature-link">
+                        Track your progress →
+                    </span>
+
+                </article>
 
             </div>
 
@@ -222,37 +365,238 @@
     </section>
 
 
-    <section class="final-cta">
+    <!-- HOW IT WORKS -->
 
-        <h2>
-            Start Building Your JAMB Readiness
-        </h2>
+    <section class="home-section how-section">
 
-        <p>
-            Consistent practice is the foundation of strong exam
-            preparation.
-        </p>
+        <div class="container">
+
+            <div class="home-section-heading centered">
+
+                <span class="section-eyebrow">
+                    SIMPLE PROCESS
+                </span>
+
+                <h2>
+                    Practice. Review. Improve.
+                </h2>
+
+                <p>
+                    Turn every practice session into an opportunity
+                    to become better prepared.
+                </p>
+
+            </div>
 
 
-        {% if request.user.is_authenticated %}
+            <div class="steps-container">
 
-            <a
-                href="{% url 'practice_setup' %}"
-                class="button primary"
-            >
-                Start Practising
-            </a>
+                <div class="step-line"></div>
 
-        {% else %}
 
-            <a
-                href="{% url 'register' %}"
-                class="button primary"
-            >
-                Get Started
-            </a>
+                <div class="modern-step">
 
-        {% endif %}
+                    <div class="step-number">
+                        01
+                    </div>
+
+                    <h3>
+                        Choose Your Practice
+                    </h3>
+
+                    <p>
+                        Select the subject and areas you want to work on.
+                    </p>
+
+                </div>
+
+
+                <div class="modern-step">
+
+                    <div class="step-number">
+                        02
+                    </div>
+
+                    <h3>
+                        Answer Questions
+                    </h3>
+
+                    <p>
+                        Work through questions and keep track of your answers.
+                    </p>
+
+                </div>
+
+
+                <div class="modern-step">
+
+                    <div class="step-number">
+                        03
+                    </div>
+
+                    <h3>
+                        Review & Improve
+                    </h3>
+
+                    <p>
+                        Understand your results and use them to guide
+                        your next practice session.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- MODES -->
+
+    <section class="home-section modes-section">
+
+        <div class="container">
+
+            <div class="mode-banner">
+
+                <div class="mode-banner-content">
+
+                    <span class="section-eyebrow">
+                        YOUR PREPARATION, YOUR WAY
+                    </span>
+
+                    <h2>
+                        Practise when you want.
+                        Test yourself when you're ready.
+                    </h2>
+
+                    <p>
+                        Build confidence with focused practice, then
+                        challenge yourself with timed examination sessions.
+                    </p>
+
+                </div>
+
+
+                <div class="mode-cards">
+
+                    <div class="mode-card">
+
+                        <div class="mode-card-icon">
+                            ✦
+                        </div>
+
+                        <h3>
+                            Practice Mode
+                        </h3>
+
+                        <p>
+                            Focus on learning and improving one area
+                            at a time.
+                        </p>
+
+                    </div>
+
+
+                    <div class="mode-card">
+
+                        <div class="mode-card-icon">
+                            ◷
+                        </div>
+
+                        <h3>
+                            Normal Exam
+                        </h3>
+
+                        <p>
+                            Put your knowledge to the test with
+                            a timed session.
+                        </p>
+
+                    </div>
+
+
+                    <div class="mode-card">
+
+                        <div class="mode-card-icon">
+                            ◆
+                        </div>
+
+                        <h3>
+                            Full CBT
+                        </h3>
+
+                        <p>
+                            Prepare for the complete examination
+                            experience.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- FINAL CTA -->
+
+    <section class="home-section final-cta-section">
+
+        <div class="container">
+
+            <div class="final-cta-card">
+
+                <div class="cta-decoration cta-decoration-one"></div>
+                <div class="cta-decoration cta-decoration-two"></div>
+
+                <div class="cta-content">
+
+                    <span class="section-eyebrow">
+                        START TODAY
+                    </span>
+
+                    <h2>
+                        Your preparation starts with the next question.
+                    </h2>
+
+                    <p>
+                        Build consistency, understand your performance
+                        and keep moving closer to your JAMB goal.
+                    </p>
+
+
+                    {% if request.user.is_authenticated %}
+
+                        <a
+                            href="{% url 'practice_setup' %}"
+                            class="home-button home-button-white"
+                        >
+                            Start Practising
+                            <span>→</span>
+                        </a>
+
+                    {% else %}
+
+                        <a
+                            href="{% url 'register' %}"
+                            class="home-button home-button-white"
+                        >
+                            Create Your Account
+                            <span>→</span>
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
 
     </section>
 
