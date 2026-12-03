@@ -4,14 +4,11 @@
     Dashboard · ERUDPEAK
 {% endblock %}
 
-
 {% block content %}
 
 <div class="container dashboard-page">
 
-    <!-- =====================================================
-         DASHBOARD HEADER
-         ===================================================== -->
+    <!-- DASHBOARD HEADER -->
 
     <section class="dashboard-header">
 
@@ -26,28 +23,21 @@
             </h1>
 
             <p>
-                Every question you practise brings you
-                closer to your goals. Keep building momentum.
+                Every question you practise brings you closer
+                to your goals. Keep building momentum.
             </p>
 
             <div class="dashboard-welcome-action">
-
-                <a
-                    href="{% url 'practice_setup' %}"
-                    class="button primary"
-                >
+                <a href="{% url 'practice_setup' %}" class="button primary">
                     Start practising <span>→</span>
                 </a>
-
             </div>
 
         </div>
 
-
         <div class="dashboard-exam-card">
 
             <div>
-
                 <div class="exam-card-label">
                     Your preparation centre
                 </div>
@@ -56,25 +46,15 @@
                     JAMB · UTME
                 </div>
 
-                <p style="
-                    margin-top: 7px;
-                    color: var(--text-soft);
-                    font-size: 12px;
-                ">
+                <p style="margin-top:7px;color:var(--text-soft);font-size:12px;">
                     Your practice and performance overview.
                 </p>
-
             </div>
 
             <div class="exam-card-progress">
 
                 <div class="progress-bar">
-
-                    <div
-                        class="progress-bar-fill"
-                        style="width: 0%;"
-                    ></div>
-
+                    <div class="progress-bar-fill" style="width:0%;"></div>
                 </div>
 
                 <div class="progress-bar-meta">
@@ -89,304 +69,346 @@
     </section>
 
 
-
-    <!-- =====================================================
-         PERFORMANCE STATISTICS
-         ===================================================== -->
+    <!-- PERFORMANCE STATISTICS -->
 
     <section class="dashboard-stats">
 
-
         <article class="stat-card">
-
             <div class="stat-card-top">
-
-                <span class="stat-label">
-                    Completed attempts
-                </span>
-
-                <span class="stat-icon">
-                    📝
-                </span>
-
+                <span class="stat-label">Completed attempts</span>
+                <span class="stat-icon">📝</span>
             </div>
-
             <div>
-
-                <div class="stat-value">
-                    {{ completed_attempts|default:0 }}
-                </div>
-
-                <div class="stat-description">
-                    Practice sessions completed
-                </div>
-
+                <div class="stat-value">{{ completed_attempts|default:0 }}</div>
+                <div class="stat-description">Completed practice sessions</div>
             </div>
-
         </article>
 
-
-
         <article class="stat-card">
-
             <div class="stat-card-top">
-
-                <span class="stat-label">
-                    Questions practised
-                </span>
-
-                <span class="stat-icon">
-                    🧠
-                </span>
-
+                <span class="stat-label">Questions practised</span>
+                <span class="stat-icon">🧠</span>
             </div>
-
             <div>
-
-                <div class="stat-value">
-                    {{ questions_practised|default:0 }}
-                </div>
-
-                <div class="stat-description">
-                    Questions attempted across sessions
-                </div>
-
+                <div class="stat-value">{{ questions_practised|default:0 }}</div>
+                <div class="stat-description">Questions across all sessions</div>
             </div>
-
         </article>
 
-
-
         <article class="stat-card">
-
             <div class="stat-card-top">
-
-                <span class="stat-label">
-                    Correct answers
-                </span>
-
-                <span class="stat-icon">
-                    ✓
-                </span>
-
+                <span class="stat-label">Correct answers</span>
+                <span class="stat-icon">✓</span>
             </div>
-
             <div>
-
-                <div class="stat-value">
-                    {{ correct_answers|default:0 }}
-                </div>
-
-                <div class="stat-description">
-                    Questions answered correctly
-                </div>
-
+                <div class="stat-value">{{ correct_answers|default:0 }}</div>
+                <div class="stat-description">Correctly answered questions</div>
             </div>
-
         </article>
 
-
-
         <article class="stat-card">
-
             <div class="stat-card-top">
-
-                <span class="stat-label">
-                    Overall accuracy
-                </span>
-
-                <span class="stat-icon">
-                    📈
-                </span>
-
+                <span class="stat-label">Incorrect answers</span>
+                <span class="stat-icon">↗</span>
             </div>
-
             <div>
-
-                <div class="stat-value">
-                    {{ accuracy|default:0|floatformat:1 }}%
-                </div>
-
-                <div class="stat-description">
-                    Your overall answer accuracy
-                </div>
-
+                <div class="stat-value">{{ incorrect_answers|default:0 }}</div>
+                <div class="stat-description">Questions to review</div>
             </div>
-
         </article>
 
+        <article class="stat-card">
+            <div class="stat-card-top">
+                <span class="stat-label">Unanswered</span>
+                <span class="stat-icon">○</span>
+            </div>
+            <div>
+                <div class="stat-value">{{ unanswered_answers|default:0 }}</div>
+                <div class="stat-description">Questions left unanswered</div>
+            </div>
+        </article>
+
+        <article class="stat-card">
+            <div class="stat-card-top">
+                <span class="stat-label">Overall accuracy</span>
+                <span class="stat-icon">📈</span>
+            </div>
+            <div>
+                <div class="stat-value">{{ accuracy|default:0 }}%</div>
+                <div class="stat-description">Accuracy among answered questions</div>
+            </div>
+        </article>
 
     </section>
 
 
-
-    <!-- =====================================================
-         PERFORMANCE AND RECOMMENDATION
-         ===================================================== -->
+    <!-- SUBJECT PERFORMANCE -->
 
     <section class="dashboard-main-grid">
 
+        <div class="dashboard-panel">
 
-        <!-- SUBJECT PERFORMANCE -->
+            <div class="panel-header">
+                <div>
+                    <div class="panel-kicker">Your learning</div>
+                    <h2 class="panel-title">Subject performance</h2>
+                </div>
+
+                <span style="color:var(--text-faint);font-size:11px;">
+                    Based on completed sessions
+                </span>
+            </div>
+
+            {% if subject_performance %}
+
+                <div class="subject-performance-list">
+
+                    {% for subject in subject_performance %}
+
+                        <div style="padding:16px 0;border-bottom:1px solid var(--border-color);">
+
+                            <div style="display:flex;justify-content:space-between;gap:15px;align-items:center;">
+
+                                <strong>{{ subject.name }}</strong>
+
+                                <strong>{{ subject.accuracy }}%</strong>
+
+                            </div>
+
+                            <div class="progress-bar" style="margin-top:12px;">
+
+                                <div
+                                    class="progress-bar-fill"
+                                    style="width:{{ subject.accuracy }}%;"
+                                ></div>
+
+                            </div>
+
+                            <div style="display:flex;justify-content:space-between;gap:10px;margin-top:8px;color:var(--text-soft);font-size:11px;">
+
+                                <span>{{ subject.correct }} correct</span>
+
+                                <span>{{ subject.incorrect }} incorrect</span>
+
+                                <span>{{ subject.unanswered }} unanswered</span>
+
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="empty-state">
+
+                    <div class="empty-state-icon">📚</div>
+
+                    <h3>Your subject insights will appear here.</h3>
+
+                    <p>
+                        Complete practice sessions to build your
+                        performance record across different subjects.
+                    </p>
+
+                    <div style="margin-top:20px;">
+                        <a href="{% url 'practice_setup' %}" class="button secondary">
+                            Practise a subject →
+                        </a>
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- STUDY RECOMMENDATIONS -->
 
         <div class="dashboard-panel">
 
             <div class="panel-header">
 
                 <div>
+                    <div class="panel-kicker">Your next step</div>
+                    <h2 class="panel-title">Recommended for you</h2>
+                </div>
 
-                    <div class="panel-kicker">
-                        Your learning
+                <span style="color:var(--brand);font-size:18px;">✦</span>
+
+            </div>
+
+            {% if study_recommendations %}
+
+                {% for recommendation in study_recommendations %}
+
+                    <div class="recommendation" style="margin-bottom:15px;">
+
+                        <div class="recommendation-label">
+                            Topic to review
+                        </div>
+
+                        <h3>{{ recommendation.topic }}</h3>
+
+                        <p>
+                            Subject: {{ recommendation.subject }}
+                        </p>
+
+                        <p>
+                            Current accuracy: {{ recommendation.accuracy }}%
+                        </p>
+
+                        <p style="margin-top:10px;">
+                            {{ recommendation.message }}
+                        </p>
+
+                        <div class="recommendation-action">
+                            <a href="{% url 'practice_setup' %}" class="button primary full">
+                                Practise now →
+                            </a>
+                        </div>
+
                     </div>
 
-                    <h2 class="panel-title">
-                        Subject performance
-                    </h2>
+                {% endfor %}
 
-                </div>
+            {% else %}
 
-                <span style="
-                    color: var(--text-faint);
-                    font-size: 11px;
-                ">
-                    Performance overview
-                </span>
+                <div class="recommendation">
 
-            </div>
-
-
-            <div class="empty-state">
-
-                <div class="empty-state-icon">
-                    📚
-                </div>
-
-                <h3>
-                    Your subject insights will appear here.
-                </h3>
-
-                <p>
-                    Complete practice sessions to build
-                    your performance record. As you practise,
-                    this area can help you identify your
-                    strongest subjects and areas that need
-                    more attention.
-                </p>
-
-                <div style="margin-top: 20px;">
-
-                    <a
-                        href="{% url 'practice_setup' %}"
-                        class="button secondary"
-                    >
-                        Practise a subject →
-                    </a>
-
-                </div>
-
-            </div>
-
-        </div>
-
-
-
-        <!-- NEXT ACTION -->
-
-        <div class="dashboard-panel">
-
-            <div class="panel-header">
-
-                <div>
-
-                    <div class="panel-kicker">
-                        Your next step
+                    <div class="recommendation-label">
+                        Keep your momentum
                     </div>
 
-                    <h2 class="panel-title">
-                        Recommended for you
-                    </h2>
+                    <h3>
+                        Make today's practice count.
+                    </h3>
+
+                    <p>
+                        Continue practising different subjects and
+                        topics. Your performance data will help
+                        identify areas that need more attention.
+                    </p>
+
+                    <div class="recommendation-action">
+                        <a href="{% url 'practice_setup' %}" class="button primary full">
+                            Continue practising →
+                        </a>
+                    </div>
 
                 </div>
 
-                <span style="
-                    color: var(--brand);
-                    font-size: 18px;
-                ">
-                    ✦
-                </span>
-
-            </div>
-
-
-            <div class="recommendation">
-
-                <div class="recommendation-label">
-                    Keep your momentum
-                </div>
-
-                <h3>
-                    Make today's practice count.
-                </h3>
-
-                <p>
-                    Choose a subject, focus on a topic,
-                    and challenge yourself with a new
-                    practice session.
-                </p>
-
-                <div class="recommendation-action">
-
-                    <a
-                        href="{% url 'practice_setup' %}"
-                        class="button primary full"
-                    >
-                        Continue practising →
-                    </a>
-
-                </div>
-
-            </div>
+            {% endif %}
 
         </div>
-
 
     </section>
 
 
-
-    <!-- =====================================================
-         PRACTICE HISTORY
-         ===================================================== -->
+    <!-- TOPIC PERFORMANCE -->
 
     <section class="dashboard-history-section">
 
         <div class="panel-header">
 
             <div>
+                <div class="panel-kicker">Performance intelligence</div>
+                <h2 class="panel-title">Topic analysis</h2>
+            </div>
 
-                <div class="panel-kicker">
-                    Your activity
-                </div>
+            <span style="color:var(--text-faint);font-size:11px;">
+                Your learning progress
+            </span>
 
-                <h2 class="panel-title">
-                    Recent practice
-                </h2>
+        </div>
+
+        {% if topic_performance %}
+
+            <div class="table-wrapper">
+
+                <table class="practice-history-table">
+
+                    <thead>
+                        <tr>
+                            <th>Topic</th>
+                            <th>Subject</th>
+                            <th>Questions</th>
+                            <th>Correct</th>
+                            <th>Incorrect</th>
+                            <th>Unanswered</th>
+                            <th>Accuracy</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for topic in topic_performance %}
+
+                            <tr>
+
+                                <td><strong>{{ topic.name }}</strong></td>
+
+                                <td>{{ topic.subject }}</td>
+
+                                <td>{{ topic.total }}</td>
+
+                                <td>{{ topic.correct }}</td>
+
+                                <td>{{ topic.incorrect }}</td>
+
+                                <td>{{ topic.unanswered }}</td>
+
+                                <td>
+                                    <strong>{{ topic.accuracy }}%</strong>
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
 
             </div>
 
-            <a
-                href="{% url 'practice_setup' %}"
-                style="
-                    color: var(--brand);
-                    font-size: 12px;
-                    font-weight: 800;
-                "
-            >
+        {% else %}
+
+            <div class="empty-state">
+                <div class="empty-state-icon">🎯</div>
+
+                <h3>No topic performance data yet.</h3>
+
+                <p>
+                    Your topic-level insights will appear after
+                    completing practice sessions.
+                </p>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- PRACTICE HISTORY -->
+
+    <section class="dashboard-history-section">
+
+        <div class="panel-header">
+
+            <div>
+                <div class="panel-kicker">Your activity</div>
+                <h2 class="panel-title">Recent practice</h2>
+            </div>
+
+            <a href="{% url 'practice_setup' %}" style="color:var(--brand);font-size:12px;font-weight:800;">
                 Practise again →
             </a>
 
         </div>
-
 
         {% if practice_history %}
 
@@ -395,7 +417,6 @@
                 <table class="practice-history-table">
 
                     <thead>
-
                         <tr>
                             <th>Type</th>
                             <th>Subject</th>
@@ -407,9 +428,7 @@
                             <th>Accuracy</th>
                             <th>Completed</th>
                         </tr>
-
                     </thead>
-
 
                     <tbody>
 
@@ -418,15 +437,12 @@
                             <tr>
 
                                 <td class="history-type">
-
                                     {% if attempt.mode == "normal_exam" %}
                                         Normal Exam
                                     {% else %}
                                         Practice
                                     {% endif %}
-
                                 </td>
-
 
                                 <td>
                                     {% if attempt.subject %}
@@ -436,7 +452,6 @@
                                     {% endif %}
                                 </td>
 
-
                                 <td>
                                     {% if attempt.topic %}
                                         {{ attempt.topic.name }}
@@ -444,7 +459,6 @@
                                         —
                                     {% endif %}
                                 </td>
-
 
                                 <td>
                                     {% if attempt.subtopic %}
@@ -454,28 +468,13 @@
                                     {% endif %}
                                 </td>
 
+                                <td>{{ attempt.score }}%</td>
 
-                                <td>
-                                    {{ attempt.score }}
-                                </td>
+                                <td>{{ attempt.incorrect_count }}</td>
 
+                                <td>{{ attempt.unanswered_count }}</td>
 
-                                <td>
-                                    {{ attempt.incorrect_count }}
-                                </td>
-
-
-                                <td>
-                                    {{ attempt.unanswered_count }}
-                                </td>
-
-
-                                <td>
-                                    <strong>
-                                        {{ attempt.accuracy|floatformat:1 }}%
-                                    </strong>
-                                </td>
-
+                                <td><strong>{{ attempt.accuracy }}%</strong></td>
 
                                 <td class="history-date">
                                     {{ attempt.submitted_at|date:"M d, Y" }}
@@ -491,34 +490,24 @@
 
             </div>
 
-
         {% else %}
 
             <div class="empty-state">
 
-                <div class="empty-state-icon">
-                    🎯
-                </div>
+                <div class="empty-state-icon">🎯</div>
 
-                <h3>
-                    Your journey starts here.
-                </h3>
+                <h3>Your journey starts here.</h3>
 
                 <p>
                     You haven't completed a practice session yet.
-                    Once you finish your first session, your
-                    results and activity will appear here.
+                    Once you finish your first session, your results
+                    and activity will appear here.
                 </p>
 
-                <div style="margin-top: 20px;">
-
-                    <a
-                        href="{% url 'practice_setup' %}"
-                        class="button primary"
-                    >
+                <div style="margin-top:20px;">
+                    <a href="{% url 'practice_setup' %}" class="button primary">
                         Start your first practice →
                     </a>
-
                 </div>
 
             </div>
@@ -528,52 +517,27 @@
     </section>
 
 
+    <!-- DASHBOARD FOOTER -->
 
-    <!-- =====================================================
-         DASHBOARD CLOSING
-         ===================================================== -->
-
-    <section style="
-        padding: 35px 5px 10px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 20px;
-        flex-wrap: wrap;
-    ">
+    <section style="padding:35px 5px 10px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;">
 
         <div>
 
-            <div style="
-                color: var(--brand);
-                font-size: 10px;
-                font-weight: 850;
-                letter-spacing: .1em;
-                text-transform: uppercase;
-            ">
+            <div style="color:var(--brand);font-size:10px;font-weight:850;letter-spacing:.1em;text-transform:uppercase;">
                 ERUDPEAK
             </div>
 
-            <p style="
-                margin-top: 5px;
-                color: var(--text-soft);
-                font-size: 13px;
-            ">
+            <p style="margin-top:5px;color:var(--text-soft);font-size:13px;">
                 Consistency today. Confidence tomorrow.
             </p>
 
         </div>
 
-
-        <a
-            href="{% url 'practice_setup' %}"
-            class="button secondary"
-        >
+        <a href="{% url 'practice_setup' %}" class="button secondary">
             Explore practice →
         </a>
 
     </section>
-
 
 </div>
 

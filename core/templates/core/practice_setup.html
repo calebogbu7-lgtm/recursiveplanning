@@ -1,274 +1,1195 @@
 {% extends "core/base.html" %}
 
+{% block title %}Practice Centre · ERUDPEAK{% endblock %}
+
 {% block content %}
 
-<div class="container">
+<style>
+/* =========================================================
+   ERUDPEAK PRACTICE CENTRE
+========================================================= */
 
-    <div class="page-header">
+.practice-page {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 35px 20px 65px;
+    color: #172b25;
+}
 
-        <h1>Set Up Your Practice</h1>
+.practice-hero {
+    background: linear-gradient(125deg, #103e30, #176448);
+    color: white;
+    border-radius: 20px;
+    padding: 38px;
+    margin-bottom: 30px;
+    position: relative;
+    overflow: hidden;
+}
+
+.practice-hero::after {
+    content: "";
+    position: absolute;
+    width: 230px;
+    height: 230px;
+    border: 1px solid rgba(255,255,255,.13);
+    border-radius: 50%;
+    right: -65px;
+    top: -90px;
+    box-shadow:
+        0 0 0 35px rgba(255,255,255,.035),
+        0 0 0 70px rgba(255,255,255,.025);
+}
+
+.practice-eyebrow {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #b9e5d0;
+    margin-bottom: 12px;
+}
+
+.practice-hero h1 {
+    font-size: clamp(28px, 4vw, 40px);
+    line-height: 1.15;
+    margin: 0 0 12px;
+    color: white;
+}
+
+.practice-hero p {
+    max-width: 610px;
+    color: #d7e9e0;
+    line-height: 1.7;
+    margin: 0;
+}
+
+/* =========================================================
+   SECTIONS
+========================================================= */
+
+.practice-section {
+    background: white;
+    border: 1px solid #e5ece8;
+    border-radius: 18px;
+    padding: 28px;
+    margin-bottom: 22px;
+    box-shadow: 0 5px 20px rgba(20, 55, 38, .025);
+}
+
+.practice-section-heading {
+    margin-bottom: 23px;
+}
+
+.practice-section-heading h2 {
+    font-size: 19px;
+    margin: 0 0 6px;
+    color: #183b2e;
+}
+
+.practice-section-heading p {
+    color: #78877f;
+    font-size: 13px;
+    margin: 0;
+}
+
+/* =========================================================
+   MODE
+========================================================= */
+
+.mode-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.mode-option {
+    border: 1px solid #dfe9e3;
+    border-radius: 15px;
+    padding: 20px;
+    background: #fbfdfb;
+    transition: .2s ease;
+}
+
+.mode-option:has(select:focus-within) {
+    border-color: #18734f;
+    background: #f0f8f3;
+}
+
+.mode-option strong {
+    color: #183b2e;
+    font-size: 14px;
+}
+
+.mode-option p {
+    margin: 10px 0 0;
+    color: #718078;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* =========================================================
+   FORM GRID
+========================================================= */
+
+.practice-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 23px;
+}
+
+.practice-field {
+    min-width: 0;
+}
+
+.practice-field.full-width {
+    grid-column: 1 / -1;
+}
+
+.practice-field > label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: #30483d;
+    margin-bottom: 9px;
+}
+
+.practice-field input {
+    width: 100%;
+    min-height: 50px;
+    padding: 12px 15px;
+    border: 1px solid #dce6e0;
+    border-radius: 12px;
+    background: white;
+    color: #263b31;
+    font: inherit;
+    font-size: 14px;
+    outline: none;
+    box-sizing: border-box;
+    transition: .2s ease;
+}
+
+.practice-field input:focus {
+    border-color: #20835a;
+    box-shadow: 0 0 0 4px rgba(32,131,90,.09);
+}
+
+.practice-field small {
+    display: block;
+    color: #849189;
+    font-size: 12px;
+    margin-top: 7px;
+    line-height: 1.5;
+}
+
+/* =========================================================
+   CUSTOM DROPDOWN
+========================================================= */
+
+.custom-dropdown {
+    position: relative;
+    width: 100%;
+}
+
+.custom-dropdown-trigger {
+    width: 100%;
+    min-height: 52px;
+    padding: 0 16px;
+    border: 1px solid #dce6e0;
+    border-radius: 12px;
+    background: #fff;
+    color: #263b31;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    text-align: left;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.custom-dropdown-trigger:hover {
+    border-color: #9bbba8;
+}
+
+.custom-dropdown.open .custom-dropdown-trigger,
+.custom-dropdown-trigger:focus-visible {
+    border-color: #20835a;
+    box-shadow: 0 0 0 4px rgba(32,131,90,.09);
+    outline: none;
+}
+
+.custom-dropdown-value {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.custom-dropdown-arrow {
+    width: 9px;
+    height: 9px;
+    flex-shrink: 0;
+    border-right: 2px solid #718078;
+    border-bottom: 2px solid #718078;
+    transform: rotate(45deg);
+    margin-top: -5px;
+    transition: transform .2s ease;
+}
+
+.custom-dropdown.open .custom-dropdown-arrow {
+    transform: rotate(225deg);
+    margin-top: 5px;
+}
+
+.custom-dropdown-menu {
+    position: absolute;
+    z-index: 1000;
+    top: calc(100% + 9px);
+    left: 0;
+    width: 100%;
+    background: white;
+    border: 1px solid #e2ebe5;
+    border-radius: 15px;
+    padding: 10px;
+    box-sizing: border-box;
+    box-shadow: 0 16px 40px rgba(20, 55, 38, .14);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-7px);
+    transition: opacity .18s ease, transform .18s ease, visibility .18s;
+}
+
+.custom-dropdown.open .custom-dropdown-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.custom-dropdown-search {
+    width: 100%;
+    min-height: 43px;
+    border: 1px solid #e3ebe6;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font: inherit;
+    font-size: 13px;
+    outline: none;
+    box-sizing: border-box;
+    margin-bottom: 9px;
+    background: #f9fbfa;
+}
+
+.custom-dropdown-search:focus {
+    border-color: #20835a;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(32,131,90,.07);
+}
+
+.custom-dropdown-options {
+    max-height: 220px;
+    overflow-y: auto;
+    padding: 2px;
+}
+
+.custom-dropdown-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    color: #43564b;
+    font: inherit;
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease;
+}
+
+.custom-dropdown-option:hover {
+    background: #f0f7f2;
+    color: #176b49;
+}
+
+.custom-dropdown-option.selected {
+    background: #eaf5ee;
+    color: #176b49;
+    font-weight: 700;
+}
+
+.custom-dropdown-option.selected::after {
+    content: "✓";
+    font-weight: 800;
+}
+
+.custom-dropdown-empty {
+    padding: 14px 10px;
+    text-align: center;
+    color: #87948c;
+    font-size: 12px;
+}
+
+.native-select-hidden {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+}
+
+/* =========================================================
+   ERRORS
+========================================================= */
+
+.field-error {
+    color: #c0392b;
+    font-size: 12px;
+    margin-top: 7px;
+}
+
+.form-errors {
+    background: #fff2f0;
+    border: 1px solid #f2c9c3;
+    color: #a93226;
+    border-radius: 11px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+}
+
+.form-errors p {
+    margin: 4px 0;
+}
+
+/* =========================================================
+   SESSION SUMMARY
+========================================================= */
+
+.practice-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    background: #f4f8f5;
+    border: 1px solid #e3ece5;
+    border-radius: 14px;
+    padding: 19px;
+    margin-top: 23px;
+}
+
+.summary-item span {
+    display: block;
+    font-size: 11px;
+    color: #7b8981;
+    margin-bottom: 6px;
+}
+
+.summary-item strong {
+    font-size: 14px;
+    color: #204a36;
+}
+
+/* =========================================================
+   ACTIONS
+========================================================= */
+
+.practice-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.practice-actions button,
+.practice-actions a {
+    min-height: 49px;
+    padding: 0 24px;
+    border-radius: 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.practice-start {
+    border: 0;
+    background: #176b49;
+    color: white;
+}
+
+.practice-start:hover {
+    background: #10573a;
+    transform: translateY(-1px);
+}
+
+.practice-cancel {
+    border: 1px solid #dce6e0;
+    color: #50635a;
+    background: white;
+}
+
+.practice-cancel:hover {
+    background: #f5f8f6;
+}
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 700px) {
+    .practice-page {
+        padding: 22px 14px 45px;
+    }
+
+    .practice-hero {
+        padding: 27px 22px;
+    }
+
+    .practice-section {
+        padding: 20px;
+    }
+
+    .mode-grid,
+    .practice-fields {
+        grid-template-columns: 1fr;
+    }
+
+    .practice-field.full-width {
+        grid-column: auto;
+    }
+
+    .practice-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .practice-actions {
+        flex-direction: column-reverse;
+    }
+
+    .practice-actions button,
+    .practice-actions a {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .custom-dropdown-menu {
+        max-height: 300px;
+    }
+}
+</style>
+
+
+<div class="practice-page">
+
+    <section class="practice-hero">
+
+        <div class="practice-eyebrow">
+            ERUDPEAK · LEARNING AND ASSESSMENT
+        </div>
+
+        <h1>Practice Centre</h1>
 
         <p>
-            Choose how you want to practise. You can select a subject,
-            narrow your questions by topic, and choose the question source.
+            Build your understanding, strengthen your weak areas
+            and prepare with focused practice sessions or a full
+            computer-based examination experience.
         </p>
 
-    </div>
+    </section>
 
 
-    <div class="practice-setup-card">
+    <form method="post">
 
-        <form method="post">
+        {% csrf_token %}
 
-            {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="form-errors">
+                {% for error in form.non_field_errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
 
 
-            {% if form.non_field_errors %}
+        <!-- EXAMINATION MODE -->
 
-                <div class="form-errors">
+        <section class="practice-section">
 
-                    {% for error in form.non_field_errors %}
+            <div class="practice-section-heading">
+                <h2>Choose your examination mode</h2>
+                <p>Select the experience that matches your preparation goal.</p>
+            </div>
 
-                        <p>{{ error }}</p>
+            <div class="mode-grid">
 
-                    {% endfor %}
+                <div class="mode-option">
+
+                    <strong>Practice and revision</strong>
+
+                    <p>
+                        Work through selected questions at your own pace
+                        and concentrate on understanding each topic.
+                    </p>
+
+                    <div class="practice-field" style="margin-top:16px;">
+                        <label for="{{ form.mode.id_for_label }}">
+                            Examination mode
+                        </label>
+                        {{ form.mode }}
+
+                        {% for error in form.mode.errors %}
+                            <div class="field-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
 
                 </div>
 
-            {% endif %}
+                <div class="mode-option">
 
+                    <strong>Timed examination</strong>
 
-            <div class="form-group">
+                    <p>
+                        Choose Normal Exam Mode above to access a timed
+                        assessment experience.
+                    </p>
 
-                <label for="{{ form.mode.id_for_label }}">
-                    Practice Mode
-                </label>
-
-                {{ form.mode }}
-
-                {% if form.mode.help_text %}
-                    <small>{{ form.mode.help_text }}</small>
-                {% endif %}
-
-                {% for error in form.mode.errors %}
-                    <div class="field-error">{{ error }}</div>
-                {% endfor %}
+                </div>
 
             </div>
 
+        </section>
 
-            <div class="form-group">
 
-                <label for="{{ form.exam_year.id_for_label }}">
-                    Exam Year
-                </label>
+        <!-- SUBJECT AND SYLLABUS -->
 
-                {{ form.exam_year }}
+        <section class="practice-section">
 
-                {% if form.exam_year.help_text %}
-                    <small>{{ form.exam_year.help_text }}</small>
-                {% endif %}
+            <div class="practice-section-heading">
+                <h2>Subject and syllabus</h2>
+                <p>Define the area of study for this session.</p>
+            </div>
 
-                {% for error in form.exam_year.errors %}
-                    <div class="field-error">{{ error }}</div>
-                {% endfor %}
+            <div class="practice-fields">
+
+                <div class="practice-field">
+                    <label for="{{ form.exam_year.id_for_label }}">
+                        Examination year
+                    </label>
+
+                    {{ form.exam_year }}
+
+                    {% for error in form.exam_year.errors %}
+                        <div class="field-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="practice-field">
+                    <label for="{{ form.subject.id_for_label }}">
+                        Subject
+                    </label>
+
+                    {{ form.subject }}
+
+                    {% for error in form.subject.errors %}
+                        <div class="field-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="practice-field">
+                    <label for="{{ form.topic.id_for_label }}">
+                        Topic
+                    </label>
+
+                    {{ form.topic }}
+
+                    {% for error in form.topic.errors %}
+                        <div class="field-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="practice-field">
+                    <label for="{{ form.subtopic.id_for_label }}">
+                        Subtopic
+                    </label>
+
+                    {{ form.subtopic }}
+
+                    {% for error in form.subtopic.errors %}
+                        <div class="field-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
 
             </div>
 
+        </section>
 
-            <div class="form-group">
 
-                <label for="{{ form.subject.id_for_label }}">
-                    Subject
-                </label>
+        <!-- QUESTION SETTINGS -->
 
-                {{ form.subject }}
+        <section class="practice-section">
 
-                {% if form.subject.help_text %}
-                    <small>{{ form.subject.help_text }}</small>
-                {% endif %}
+            <div class="practice-section-heading">
+                <h2>Question settings</h2>
+                <p>Customise the questions included in your session.</p>
+            </div>
 
-                {% for error in form.subject.errors %}
-                    <div class="field-error">{{ error }}</div>
-                {% endfor %}
+            <div class="practice-fields">
+
+                <div class="practice-field">
+                    <label for="{{ form.source_type.id_for_label }}">
+                        Question source
+                    </label>
+
+                    {{ form.source_type }}
+
+                    {% for error in form.source_type.errors %}
+                        <div class="field-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="practice-field">
+                    <label for="{{ form.source_year.id_for_label }}">
+                        Source year
+                    </label>
+
+                    {{ form.source_year }}
+
+                    {% for error in form.source_year.errors %}
+                        <div class="field-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="practice-field">
+                    <label for="{{ form.difficulty.id_for_label }}">
+                        Difficulty
+                    </label>
+
+                    {{ form.difficulty }}
+
+                    {% for error in form.difficulty.errors %}
+                        <div class="field-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="practice-field">
+                    <label for="{{ form.question_count.id_for_label }}">
+                        Number of questions
+                    </label>
+
+                    {{ form.question_count }}
+
+                    {% for error in form.question_count.errors %}
+                        <div class="field-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="practice-field">
+                    <label for="{{ form.order.id_for_label }}">
+                        Question order
+                    </label>
+
+                    {{ form.order }}
+
+                    {% for error in form.order.errors %}
+                        <div class="field-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="practice-field">
+                    <label for="{{ form.duration_minutes.id_for_label }}">
+                        Duration in minutes
+                    </label>
+
+                    {{ form.duration_minutes }}
+
+                    {% for error in form.duration_minutes.errors %}
+                        <div class="field-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
 
             </div>
 
+        </section>
 
-            <div class="form-group">
 
-                <label for="{{ form.topic.id_for_label }}">
-                    Topic
-                </label>
+        <!-- SESSION SUMMARY -->
 
-                {{ form.topic }}
+        <section class="practice-section">
 
-                {% if form.topic.help_text %}
-                    <small>{{ form.topic.help_text }}</small>
-                {% endif %}
+            <div class="practice-section-heading">
+                <h2>Session overview</h2>
+                <p>Review your configuration before starting.</p>
+            </div>
 
-                {% for error in form.topic.errors %}
-                    <div class="field-error">{{ error }}</div>
-                {% endfor %}
+            <div class="practice-summary">
+
+                <div class="summary-item">
+                    <span>Examination mode</span>
+                    <strong id="summary-mode">Selected mode</strong>
+                </div>
+
+                <div class="summary-item">
+                    <span>Subject</span>
+                    <strong id="summary-subject">Not selected</strong>
+                </div>
+
+                <div class="summary-item">
+                    <span>Question count</span>
+                    <strong id="summary-count">Not selected</strong>
+                </div>
 
             </div>
 
-
-            <div class="form-group">
-
-                <label for="{{ form.subtopic.id_for_label }}">
-                    Subtopic
-                </label>
-
-                {{ form.subtopic }}
-
-                {% if form.subtopic.help_text %}
-                    <small>{{ form.subtopic.help_text }}</small>
-                {% endif %}
-
-                {% for error in form.subtopic.errors %}
-                    <div class="field-error">{{ error }}</div>
-                {% endfor %}
-
-            </div>
-
-
-            <div class="form-group">
-
-                <label for="{{ form.source_type.id_for_label }}">
-                    Question Source
-                </label>
-
-                {{ form.source_type }}
-
-                {% if form.source_type.help_text %}
-                    <small>{{ form.source_type.help_text }}</small>
-                {% endif %}
-
-                {% for error in form.source_type.errors %}
-                    <div class="field-error">{{ error }}</div>
-                {% endfor %}
-
-            </div>
-
-
-            <div class="form-group">
-
-                <label for="{{ form.source_year.id_for_label }}">
-                    Source Year
-                </label>
-
-                {{ form.source_year }}
-
-                {% if form.source_year.help_text %}
-                    <small>{{ form.source_year.help_text }}</small>
-                {% endif %}
-
-                {% for error in form.source_year.errors %}
-                    <div class="field-error">{{ error }}</div>
-                {% endfor %}
-
-            </div>
-
-
-            <div class="form-group">
-
-                <label for="{{ form.difficulty.id_for_label }}">
-                    Difficulty
-                </label>
-
-                {{ form.difficulty }}
-
-                {% if form.difficulty.help_text %}
-                    <small>{{ form.difficulty.help_text }}</small>
-                {% endif %}
-
-                {% for error in form.difficulty.errors %}
-                    <div class="field-error">{{ error }}</div>
-                {% endfor %}
-
-            </div>
-
-
-            <div class="form-group">
-
-                <label for="{{ form.question_count.id_for_label }}">
-                    Number of Questions
-                </label>
-
-                {{ form.question_count }}
-
-                {% if form.question_count.help_text %}
-                    <small>{{ form.question_count.help_text }}</small>
-                {% endif %}
-
-                {% for error in form.question_count.errors %}
-                    <div class="field-error">{{ error }}</div>
-                {% endfor %}
-
-            </div>
-
-
-            <div class="form-group">
-
-                <label for="{{ form.order.id_for_label }}">
-                    Question Order
-                </label>
-
-                {{ form.order }}
-
-                {% if form.order.help_text %}
-                    <small>{{ form.order.help_text }}</small>
-                {% endif %}
-
-                {% for error in form.order.errors %}
-                    <div class="field-error">{{ error }}</div>
-                {% endfor %}
-
-            </div>
-
-
-            <div class="form-group">
-
-                <label for="{{ form.duration_minutes.id_for_label }}">
-                    Duration
-                </label>
-
-                {{ form.duration_minutes }}
-
-                {% if form.duration_minutes.help_text %}
-                    <small>{{ form.duration_minutes.help_text }}</small>
-                {% endif %}
-
-                {% for error in form.duration_minutes.errors %}
-                    <div class="field-error">{{ error }}</div>
-                {% endfor %}
-
-            </div>
-
-
-            <div class="form-actions">
-
-                <button
-                    type="submit"
-                    class="button primary"
-                >
-                    Start Practice
-                </button>
+            <div class="practice-actions">
 
                 <a
                     href="{% url 'student_dashboard' %}"
-                    class="button secondary"
+                    class="practice-cancel"
                 >
                     Cancel
                 </a>
 
+                <button type="submit" class="practice-start">
+                    Start Practice →
+                </button>
+
             </div>
 
-        </form>
+        </section>
 
-    </div>
+    </form>
 
 </div>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    /*
+     * CUSTOM SEARCHABLE DROPDOWNS
+     *
+     * The original Django select elements remain in the form.
+     * This interface updates those elements, so Django continues
+     * receiving and validating the original field values.
+     */
+
+    const selects = document.querySelectorAll(
+        ".practice-page form select"
+    );
+
+    function closeAllDropdowns(except = null) {
+
+        document.querySelectorAll(".custom-dropdown.open").forEach(
+            function (dropdown) {
+
+                if (dropdown !== except) {
+                    dropdown.classList.remove("open");
+
+                    const trigger = dropdown.querySelector(
+                        ".custom-dropdown-trigger"
+                    );
+
+                    if (trigger) {
+                        trigger.setAttribute("aria-expanded", "false");
+                    }
+                }
+
+            }
+        );
+
+    }
+
+
+    selects.forEach(function (select) {
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "custom-dropdown";
+
+        select.parentNode.insertBefore(wrapper, select);
+        wrapper.appendChild(select);
+
+        select.classList.add("native-select-hidden");
+
+        const trigger = document.createElement("button");
+
+        trigger.type = "button";
+        trigger.className = "custom-dropdown-trigger";
+        trigger.setAttribute("aria-haspopup", "listbox");
+        trigger.setAttribute("aria-expanded", "false");
+
+        const value = document.createElement("span");
+        value.className = "custom-dropdown-value";
+
+        const arrow = document.createElement("span");
+        arrow.className = "custom-dropdown-arrow";
+
+        trigger.appendChild(value);
+        trigger.appendChild(arrow);
+
+
+        const menu = document.createElement("div");
+        menu.className = "custom-dropdown-menu";
+
+        const search = document.createElement("input");
+        search.type = "search";
+        search.className = "custom-dropdown-search";
+        search.placeholder = "Search options...";
+        search.setAttribute("aria-label", "Search dropdown options");
+
+        const optionsContainer = document.createElement("div");
+        optionsContainer.className = "custom-dropdown-options";
+        optionsContainer.setAttribute("role", "listbox");
+
+        menu.appendChild(search);
+        menu.appendChild(optionsContainer);
+
+        wrapper.appendChild(trigger);
+        wrapper.appendChild(menu);
+
+
+        function getSelectedText() {
+
+            const selectedOption =
+                select.options[select.selectedIndex];
+
+            return selectedOption
+                ? selectedOption.text
+                : "Select an option";
+        }
+
+
+        function updateSelectedValue() {
+
+            value.textContent = getSelectedText();
+
+            optionsContainer.querySelectorAll(
+                ".custom-dropdown-option"
+            ).forEach(function (button) {
+
+                const isSelected =
+                    button.dataset.value === select.value;
+
+                button.classList.toggle("selected", isSelected);
+                button.setAttribute(
+                    "aria-selected",
+                    isSelected ? "true" : "false"
+                );
+
+            });
+
+        }
+
+
+        function buildOptions() {
+
+            optionsContainer.innerHTML = "";
+
+            const searchTerm = search.value
+                .trim()
+                .toLowerCase();
+
+            let visibleOptions = 0;
+
+            Array.from(select.options).forEach(function (option) {
+
+                const optionText = option.text.toLowerCase();
+
+                if (!optionText.includes(searchTerm)) {
+                    return;
+                }
+
+                const button = document.createElement("button");
+
+                button.type = "button";
+                button.className = "custom-dropdown-option";
+                button.textContent = option.text;
+                button.dataset.value = option.value;
+                button.setAttribute("role", "option");
+
+                if (option.value === select.value) {
+                    button.classList.add("selected");
+                    button.setAttribute("aria-selected", "true");
+                } else {
+                    button.setAttribute("aria-selected", "false");
+                }
+
+                button.addEventListener("click", function () {
+
+                    select.value = option.value;
+
+                    select.dispatchEvent(
+                        new Event("change", { bubbles: true })
+                    );
+
+                    updateSelectedValue();
+
+                    wrapper.classList.remove("open");
+                    trigger.setAttribute("aria-expanded", "false");
+
+                    trigger.focus();
+
+                });
+
+                optionsContainer.appendChild(button);
+                visibleOptions++;
+
+            });
+
+
+            if (visibleOptions === 0) {
+
+                const empty = document.createElement("div");
+
+                empty.className = "custom-dropdown-empty";
+                empty.textContent = "No matching options found.";
+
+                optionsContainer.appendChild(empty);
+
+            }
+
+        }
+
+
+        function openDropdown() {
+
+            closeAllDropdowns(wrapper);
+
+            wrapper.classList.add("open");
+            trigger.setAttribute("aria-expanded", "true");
+
+            search.value = "";
+
+            buildOptions();
+
+            search.focus();
+
+        }
+
+
+        trigger.addEventListener("click", function () {
+
+            if (wrapper.classList.contains("open")) {
+
+                wrapper.classList.remove("open");
+                trigger.setAttribute("aria-expanded", "false");
+
+            } else {
+
+                openDropdown();
+
+            }
+
+        });
+
+
+        search.addEventListener("input", buildOptions);
+
+
+        search.addEventListener("keydown", function (event) {
+
+            if (event.key === "Escape") {
+
+                wrapper.classList.remove("open");
+                trigger.setAttribute("aria-expanded", "false");
+                trigger.focus();
+
+            }
+
+            if (event.key === "ArrowDown") {
+
+                event.preventDefault();
+
+                const firstOption = optionsContainer.querySelector(
+                    ".custom-dropdown-option"
+                );
+
+                if (firstOption) {
+                    firstOption.focus();
+                }
+
+            }
+
+        });
+
+
+        optionsContainer.addEventListener("keydown", function (event) {
+
+            const optionButtons = Array.from(
+                optionsContainer.querySelectorAll(
+                    ".custom-dropdown-option"
+                )
+            );
+
+            const currentIndex = optionButtons.indexOf(
+                document.activeElement
+            );
+
+            if (event.key === "ArrowDown") {
+
+                event.preventDefault();
+
+                const next = optionButtons[currentIndex + 1];
+
+                if (next) {
+                    next.focus();
+                }
+
+            }
+
+            if (event.key === "ArrowUp") {
+
+                event.preventDefault();
+
+                if (currentIndex > 0) {
+                    optionButtons[currentIndex - 1].focus();
+                } else {
+                    search.focus();
+                }
+
+            }
+
+            if (event.key === "Escape") {
+
+                wrapper.classList.remove("open");
+                trigger.setAttribute("aria-expanded", "false");
+                trigger.focus();
+
+            }
+
+        });
+
+
+        /*
+         * Clicking the original Django label opens
+         * the custom dropdown instead.
+         */
+
+        const fieldLabel = wrapper.parentElement.querySelector(
+            'label[for="' + select.id + '"]'
+        );
+
+        if (fieldLabel) {
+
+            fieldLabel.addEventListener("click", function (event) {
+
+                event.preventDefault();
+                openDropdown();
+
+            });
+
+        }
+
+
+        select.addEventListener("change", function () {
+
+            updateSelectedValue();
+            buildOptions();
+
+        });
+
+
+        select.addEventListener("focus", function () {
+            openDropdown();
+        });
+
+
+        updateSelectedValue();
+
+    });
+
+
+    /*
+     * CLOSE DROPDOWNS WHEN CLICKING OUTSIDE
+     */
+
+    document.addEventListener("click", function (event) {
+
+        if (!event.target.closest(".custom-dropdown")) {
+            closeAllDropdowns();
+        }
+
+    });
+
+
+    /*
+     * SESSION SUMMARY
+     */
+
+    const mode = document.getElementById(
+        "{{ form.mode.id_for_label }}"
+    );
+
+    const subject = document.getElementById(
+        "{{ form.subject.id_for_label }}"
+    );
+
+    const count = document.getElementById(
+        "{{ form.question_count.id_for_label }}"
+    );
+
+    const modeSummary = document.getElementById("summary-mode");
+    const subjectSummary = document.getElementById("summary-subject");
+    const countSummary = document.getElementById("summary-count");
+
+
+    function updateSummary() {
+
+        if (mode) {
+
+            modeSummary.textContent =
+                mode.options[mode.selectedIndex]?.text || "Not selected";
+
+        }
+
+        if (subject) {
+
+            const selectedSubject =
+                subject.options[subject.selectedIndex];
+
+            subjectSummary.textContent =
+                selectedSubject && selectedSubject.value
+                    ? selectedSubject.text
+                    : "All subjects";
+
+        }
+
+        if (count) {
+
+            countSummary.textContent =
+                count.value
+                    ? count.value + " questions"
+                    : "Not selected";
+
+        }
+
+    }
+
+
+    [mode, subject, count].forEach(function (field) {
+
+        if (field) {
+
+            field.addEventListener("change", updateSummary);
+            field.addEventListener("input", updateSummary);
+
+        }
+
+    });
+
+
+    updateSummary();
+
+});
+</script>
 
 {% endblock %}
