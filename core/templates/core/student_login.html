@@ -1,0 +1,76 @@
+{% extends "core/base.html" %}
+
+{% block title %}Login · ERUDPEAK{% endblock %}
+
+{% block content %}
+
+<section class="auth-page">
+
+    <div class="auth-card">
+
+        <div class="dashboard-eyebrow">
+            ERUDPEAK · STUDENT PORTAL
+        </div>
+
+        <h1>Welcome back.</h1>
+
+        <p>
+            Sign in to continue your learning journey
+            and track your preparation progress.
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="form-errors">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            {% for field in form %}
+                <div class="form-group">
+
+                    <label for="{{ field.id_for_label }}">
+                        {% if field.name == "identifier" %}
+                            Username or email address
+                        {% else %}
+                            {{ field.label }}
+                        {% endif %}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <small>{{ field.help_text }}</small>
+                    {% endif %}
+
+                    {% if field.errors %}
+                        <div class="form-errors">
+                            {{ field.errors }}
+                        </div>
+                    {% endif %}
+
+                </div>
+            {% endfor %}
+
+            <button type="submit" class="button primary full">
+                Sign in →
+            </button>
+
+        </form>
+
+        <div class="auth-footer">
+            Don't have an account?
+            <a href="{% url 'register' %}">Create an account</a>
+        </div>
+
+        <div class="auth-footer">
+            <a href="{% url 'home' %}">← Back to homepage</a>
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

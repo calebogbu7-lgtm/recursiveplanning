@@ -1,593 +1,656 @@
 {% extends "core/base.html" %}
 
 {% block title %}
-    JAMB Practice Platform
+    ERUDPEAK · Prepare. Practice. Reach Your Peak.
 {% endblock %}
+
 
 {% block content %}
 
-<div class="home-page">
 
-    <!-- HERO -->
+<!-- =========================================================
+     HERO
+     ========================================================= -->
 
-    <section class="home-hero">
+<section class="hero">
 
-        <div class="hero-glow hero-glow-one"></div>
-        <div class="hero-glow hero-glow-two"></div>
+    <div class="container">
 
-        <div class="container hero-container">
+        <div class="hero-layout">
 
-            <div class="hero-content">
+            <div>
 
-                <div class="hero-badge">
-                    <span class="hero-badge-dot"></span>
-                    JAMB PREPARATION PLATFORM
+                <div class="hero-kicker">
+                    Exam preparation, rethought
                 </div>
 
+
                 <h1>
-                    Prepare Smarter.
-                    <span>Practise Better.</span>
-                    Perform With Confidence.
+                    Prepare with
+                    <span>purpose.</span>
                 </h1>
 
-                <p class="hero-description">
-                    Build your JAMB readiness through structured practice,
-                    realistic exam sessions, detailed review and measurable
-                    performance tracking.
+
+                <p class="hero-copy">
+                    Practice questions, build understanding,
+                    test yourself, and know exactly where
+                    you need to improve.
                 </p>
+
 
                 <div class="hero-actions">
 
-                    {% if request.user.is_authenticated %}
+                    {% if user.is_authenticated %}
 
                         <a
                             href="{% url 'practice_setup' %}"
-                            class="home-button home-button-primary"
+                            class="button primary large"
                         >
-                            Start Practising
+                            Start practising
                             <span>→</span>
                         </a>
 
                         <a
                             href="{% url 'student_dashboard' %}"
-                            class="home-button home-button-secondary"
+                            class="button secondary large"
                         >
-                            View Dashboard
+                            View dashboard
                         </a>
 
                     {% else %}
 
                         <a
                             href="{% url 'register' %}"
-                            class="home-button home-button-primary"
+                            class="button primary large"
                         >
-                            Create Free Account
+                            Start practising
                             <span>→</span>
                         </a>
 
                         <a
-                            href="{% url 'student_login' %}"
-                            class="home-button home-button-secondary"
+                            href="#exams"
+                            class="button secondary large"
                         >
-                            Login
+                            Explore exams
                         </a>
 
                     {% endif %}
 
                 </div>
 
-                <div class="hero-trust">
-
-                    <div class="trust-item">
-                        <strong>Practice</strong>
-                        <span>By subject & topic</span>
-                    </div>
-
-                    <div class="trust-divider"></div>
-
-                    <div class="trust-item">
-                        <strong>Review</strong>
-                        <span>Understand your mistakes</span>
-                    </div>
-
-                    <div class="trust-divider"></div>
-
-                    <div class="trust-item">
-                        <strong>Improve</strong>
-                        <span>Track your progress</span>
-                    </div>
-
-                </div>
-
             </div>
 
 
-            <!-- HERO VISUAL -->
+            <!-- EXAM INDEX -->
 
-            <div class="hero-visual">
+            <div class="exam-index">
 
-                <div class="hero-dashboard-card">
+                <div class="exam-index-header">
 
-                    <div class="mini-dashboard-header">
-
-                        <div>
-                            <span class="mini-label">
-                                YOUR PROGRESS
-                            </span>
-
-                            <h3>
-                                Keep improving
-                            </h3>
-                        </div>
-
-                        <div class="mini-icon">
-                            ↗
-                        </div>
-
+                    <div class="exam-index-label">
+                        Your exam library
                     </div>
 
-
-                    <div class="mini-score">
-
-                        <div class="score-circle">
-                            <span>78</span>
-                            <small>%</small>
-                        </div>
-
-                        <div class="score-info">
-                            <strong>Overall Progress</strong>
-                            <span>You're making good progress.</span>
-                        </div>
-
-                    </div>
-
-
-                    <div class="mini-progress-list">
-
-                        <div class="mini-progress-item">
-
-                            <div class="progress-heading">
-                                <span>English</span>
-                                <strong>82%</strong>
-                            </div>
-
-                            <div class="progress-track">
-                                <div
-                                    class="progress-fill progress-green"
-                                    style="width: 82%;"
-                                ></div>
-                            </div>
-
-                        </div>
-
-
-                        <div class="mini-progress-item">
-
-                            <div class="progress-heading">
-                                <span>Physics</span>
-                                <strong>71%</strong>
-                            </div>
-
-                            <div class="progress-track">
-                                <div
-                                    class="progress-fill progress-blue"
-                                    style="width: 71%;"
-                                ></div>
-                            </div>
-
-                        </div>
-
-
-                        <div class="mini-progress-item">
-
-                            <div class="progress-heading">
-                                <span>Chemistry</span>
-                                <strong>88%</strong>
-                            </div>
-
-                            <div class="progress-track">
-                                <div
-                                    class="progress-fill progress-green"
-                                    style="width: 88%;"
-                                ></div>
-                            </div>
-
-                        </div>
-
-                    </div>
-
-
-                    <div class="mini-bottom">
-
-                        <span>
-                            Keep practising consistently
-                        </span>
-
-                        <span class="mini-arrow">
-                            →
-                        </span>
-
+                    <div class="exam-index-title">
+                        Choose what you're preparing for.
                     </div>
 
                 </div>
 
 
-                <div class="floating-card floating-card-one">
+                <a
+                    href="{% url 'practice_setup' %}"
+                    class="exam-row"
+                >
 
-                    <span class="floating-icon">
-                        ✓
-                    </span>
-
-                    <div>
-                        <strong>Practice complete</strong>
-                        <small>Great work!</small>
-                    </div>
-
-                </div>
-
-
-                <div class="floating-card floating-card-two">
-
-                    <strong>+12</strong>
-
-                    <span>
-                        Questions practised
-                    </span>
-
-                </div>
-
-            </div>
-
-        </div>
-
-    </section>
-
-
-    <!-- FEATURES -->
-
-    <section class="home-section features-section">
-
-        <div class="container">
-
-            <div class="home-section-heading">
-
-                <span class="section-eyebrow">
-                    BUILT FOR EFFECTIVE PREPARATION
-                </span>
-
-                <h2>
-                    Everything you need to prepare with confidence.
-                </h2>
-
-                <p>
-                    A structured preparation environment designed to help
-                    you practise consistently and understand your progress.
-                </p>
-
-            </div>
-
-
-            <div class="feature-grid">
-
-                <article class="modern-feature-card">
-
-                    <div class="feature-icon feature-icon-blue">
+                    <div class="exam-number">
                         01
                     </div>
 
-                    <h3>
-                        Structured Practice
-                    </h3>
+                    <div>
 
-                    <p>
-                        Choose subjects, topics, subtopics, difficulty
-                        levels and question sources that match the way
-                        you want to practise.
-                    </p>
+                        <div class="exam-name">
+                            JAMB
+                        </div>
 
-                    <span class="feature-link">
-                        Practise your way →
-                    </span>
+                        <div class="exam-description">
+                            UTME preparation
+                        </div>
 
-                </article>
+                    </div>
+
+                    <div class="exam-arrow">
+                        →
+                    </div>
+
+                </a>
 
 
-                <article class="modern-feature-card">
+                <div class="exam-row coming-soon">
 
-                    <div class="feature-icon feature-icon-purple">
+                    <div class="exam-number">
                         02
                     </div>
 
-                    <h3>
-                        Realistic Exam Sessions
-                    </h3>
+                    <div>
 
-                    <p>
-                        Work through timed examination sessions with
-                        question navigation, answer tracking and proper
-                        submission controls.
-                    </p>
+                        <div class="exam-name">
+                            WAEC
+                            <span class="coming-label">
+                                Coming soon
+                            </span>
+                        </div>
 
-                    <span class="feature-link">
-                        Test yourself →
-                    </span>
+                        <div class="exam-description">
+                            WASSCE preparation
+                        </div>
 
-                </article>
+                    </div>
+
+                    <div class="exam-arrow">
+                        →
+                    </div>
+
+                </div>
 
 
-                <article class="modern-feature-card">
+                <div class="exam-row coming-soon">
 
-                    <div class="feature-icon feature-icon-green">
+                    <div class="exam-number">
                         03
                     </div>
 
-                    <h3>
-                        Detailed Review
-                    </h3>
+                    <div>
 
-                    <p>
-                        See what you got right, what you missed and
-                        understand the correct answers through explanations.
-                    </p>
+                        <div class="exam-name">
+                            NECO
+                            <span class="coming-label">
+                                Coming soon
+                            </span>
+                        </div>
 
-                    <span class="feature-link">
-                        Learn from mistakes →
-                    </span>
+                        <div class="exam-description">
+                            SSCE preparation
+                        </div>
 
-                </article>
+                    </div>
+
+                    <div class="exam-arrow">
+                        →
+                    </div>
+
+                </div>
 
 
-                <article class="modern-feature-card">
+                <div class="exam-row coming-soon">
 
-                    <div class="feature-icon feature-icon-orange">
+                    <div class="exam-number">
                         04
                     </div>
 
-                    <h3>
-                        Performance Tracking
-                    </h3>
+                    <div>
 
-                    <p>
-                        Monitor your attempts, accuracy, correct answers
-                        and unanswered questions as your preparation grows.
-                    </p>
+                        <div class="exam-name">
+                            NABTEB
+                            <span class="coming-label">
+                                Coming soon
+                            </span>
+                        </div>
 
-                    <span class="feature-link">
-                        Track your progress →
-                    </span>
+                        <div class="exam-description">
+                            Technical examination preparation
+                        </div>
 
-                </article>
+                    </div>
+
+                    <div class="exam-arrow">
+                        →
+                    </div>
+
+                </div>
 
             </div>
 
         </div>
 
-    </section>
+    </div>
+
+</section>
 
 
-    <!-- HOW IT WORKS -->
 
-    <section class="home-section how-section">
+<!-- =========================================================
+     EXAM DIRECTORY
+     ========================================================= -->
 
-        <div class="container">
+<section
+    class="section"
+    id="exams"
+>
 
-            <div class="home-section-heading centered">
+    <div class="container">
 
-                <span class="section-eyebrow">
-                    SIMPLE PROCESS
-                </span>
+        <div class="section-header">
 
-                <h2>
-                    Practice. Review. Improve.
+            <div>
+
+                <div class="section-kicker">
+                    Exam preparation
+                </div>
+
+                <h2 class="section-title">
+                    One place for the exams that matter.
                 </h2>
 
+                <p class="section-description">
+                    Start with JAMB today. WAEC, NECO and NABTEB
+                    are part of the ERUDPEAK roadmap.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="exam-directory">
+
+
+            <!-- JAMB -->
+
+            <a
+                href="{% url 'practice_setup' %}"
+                class="directory-item"
+            >
+
+                <div class="directory-number">
+                    01
+                </div>
+
+                <div>
+
+                    <div class="directory-name">
+                        JAMB
+                    </div>
+
+                    <div class="directory-type">
+                        UTME
+                    </div>
+
+                </div>
+
+                <div>
+
+                    <div class="directory-type">
+                        Build your preparation with
+                        focused practice and exam sessions.
+                    </div>
+
+                    <div class="directory-features">
+
+                        <span class="feature-tag">
+                            Practice
+                        </span>
+
+                        <span class="feature-tag">
+                            Normal Exam
+                        </span>
+
+                        <span class="feature-tag">
+                            Full CBT
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="directory-action">
+                    Start →
+                </div>
+
+            </a>
+
+
+            <!-- WAEC -->
+
+            <div class="directory-item">
+
+                <div class="directory-number">
+                    02
+                </div>
+
+                <div>
+
+                    <div class="directory-name">
+                        WAEC
+                    </div>
+
+                    <div class="directory-type">
+                        WASSCE
+                    </div>
+
+                </div>
+
+                <div>
+
+                    <div class="directory-type">
+                        Subject-focused revision and
+                        examination preparation.
+                    </div>
+
+                    <div class="directory-features">
+
+                        <span class="feature-tag">
+                            Subjects
+                        </span>
+
+                        <span class="feature-tag">
+                            Practice
+                        </span>
+
+                        <span class="feature-tag">
+                            Revision
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="directory-action">
+                    Soon
+                </div>
+
+            </div>
+
+
+            <!-- NECO -->
+
+            <div class="directory-item">
+
+                <div class="directory-number">
+                    03
+                </div>
+
+                <div>
+
+                    <div class="directory-name">
+                        NECO
+                    </div>
+
+                    <div class="directory-type">
+                        SSCE
+                    </div>
+
+                </div>
+
+                <div>
+
+                    <div class="directory-type">
+                        Structured subject practice
+                        and revision.
+                    </div>
+
+                    <div class="directory-features">
+
+                        <span class="feature-tag">
+                            Subjects
+                        </span>
+
+                        <span class="feature-tag">
+                            Practice
+                        </span>
+
+                        <span class="feature-tag">
+                            Revision
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="directory-action">
+                    Soon
+                </div>
+
+            </div>
+
+
+            <!-- NABTEB -->
+
+            <div class="directory-item">
+
+                <div class="directory-number">
+                    04
+                </div>
+
+                <div>
+
+                    <div class="directory-name">
+                        NABTEB
+                    </div>
+
+                    <div class="directory-type">
+                        Technical
+                    </div>
+
+                </div>
+
+                <div>
+
+                    <div class="directory-type">
+                        Preparation designed for
+                        technical and vocational learners.
+                    </div>
+
+                    <div class="directory-features">
+
+                        <span class="feature-tag">
+                            Practice
+                        </span>
+
+                        <span class="feature-tag">
+                            Revision
+                        </span>
+
+                        <span class="feature-tag">
+                            Exams
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="directory-action">
+                    Soon
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+
+<!-- =========================================================
+     STUDY MODES
+     ========================================================= -->
+
+<section
+    class="section"
+    id="mock"
+>
+
+    <div class="container">
+
+        <div class="section-header">
+
+            <div>
+
+                <div class="section-kicker">
+                    Study your way
+                </div>
+
+                <h2 class="section-title">
+                    How do you want to prepare?
+                </h2>
+
+                <p class="section-description">
+                    Different moments require different
+                    ways to study. ERUDPEAK gives you the
+                    right mode for the job.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="study-modes">
+
+
+            <div class="study-mode">
+
+                <div class="mode-number">
+                    01
+                </div>
+
+                <div class="mode-icon">
+                    ⚡
+                </div>
+
+                <h3>
+                    Quick Practice
+                </h3>
+
                 <p>
-                    Turn every practice session into an opportunity
-                    to become better prepared.
+                    Focus on a subject, topic or difficulty
+                    and practise exactly what you need.
                 </p>
 
             </div>
 
 
-            <div class="steps-container">
+            <div class="study-mode">
 
-                <div class="step-line"></div>
-
-
-                <div class="modern-step">
-
-                    <div class="step-number">
-                        01
-                    </div>
-
-                    <h3>
-                        Choose Your Practice
-                    </h3>
-
-                    <p>
-                        Select the subject and areas you want to work on.
-                    </p>
-
+                <div class="mode-number">
+                    02
                 </div>
 
-
-                <div class="modern-step">
-
-                    <div class="step-number">
-                        02
-                    </div>
-
-                    <h3>
-                        Answer Questions
-                    </h3>
-
-                    <p>
-                        Work through questions and keep track of your answers.
-                    </p>
-
+                <div class="mode-icon">
+                    📝
                 </div>
 
+                <h3>
+                    Normal Exam
+                </h3>
 
-                <div class="modern-step">
+                <p>
+                    Put your knowledge together in a timed
+                    exam session and measure your performance.
+                </p>
 
-                    <div class="step-number">
-                        03
-                    </div>
+            </div>
 
-                    <h3>
-                        Review & Improve
-                    </h3>
 
-                    <p>
-                        Understand your results and use them to guide
-                        your next practice session.
-                    </p>
+            <div class="study-mode">
 
+                <div class="mode-number">
+                    03
                 </div>
+
+                <div class="mode-icon">
+                    🎯
+                </div>
+
+                <h3>
+                    Mock Exam
+                </h3>
+
+                <p>
+                    Recreate the pressure and structure of
+                    an exam so you can prepare with confidence.
+                </p>
+
+            </div>
+
+
+            <div class="study-mode">
+
+                <div class="mode-number">
+                    04
+                </div>
+
+                <div class="mode-icon">
+                    💻
+                </div>
+
+                <h3>
+                    Full CBT
+                </h3>
+
+                <p>
+                    A realistic CBT experience designed to
+                    make exam day feel familiar.
+                </p>
 
             </div>
 
         </div>
 
-    </section>
+    </div>
+
+</section>
 
 
-    <!-- MODES -->
 
-    <section class="home-section modes-section">
+<!-- =========================================================
+     PROGRESS
+     ========================================================= -->
 
-        <div class="container">
+<section class="section">
 
-            <div class="mode-banner">
+    <div class="container">
 
-                <div class="mode-banner-content">
+        <div class="progress-panel">
 
-                    <span class="section-eyebrow">
-                        YOUR PREPARATION, YOUR WAY
-                    </span>
+            <div class="progress-main">
 
-                    <h2>
-                        Practise when you want.
-                        Test yourself when you're ready.
-                    </h2>
-
-                    <p>
-                        Build confidence with focused practice, then
-                        challenge yourself with timed examination sessions.
-                    </p>
-
+                <div class="section-kicker">
+                    Your preparation
                 </div>
 
+                <h2>
+                    Your progress should
+                    tell you what to do next.
+                </h2>
 
-                <div class="mode-cards">
+                <p>
+                    ERUDPEAK is designed to turn practice
+                    into useful feedback — so you can see
+                    what you're good at, where you're weak,
+                    and what deserves your attention next.
+                </p>
 
-                    <div class="mode-card">
+                <div class="progress-action">
 
-                        <div class="mode-card-icon">
-                            ✦
-                        </div>
-
-                        <h3>
-                            Practice Mode
-                        </h3>
-
-                        <p>
-                            Focus on learning and improving one area
-                            at a time.
-                        </p>
-
-                    </div>
-
-
-                    <div class="mode-card">
-
-                        <div class="mode-card-icon">
-                            ◷
-                        </div>
-
-                        <h3>
-                            Normal Exam
-                        </h3>
-
-                        <p>
-                            Put your knowledge to the test with
-                            a timed session.
-                        </p>
-
-                    </div>
-
-
-                    <div class="mode-card">
-
-                        <div class="mode-card-icon">
-                            ◆
-                        </div>
-
-                        <h3>
-                            Full CBT
-                        </h3>
-
-                        <p>
-                            Prepare for the complete examination
-                            experience.
-                        </p>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-    </section>
-
-
-    <!-- FINAL CTA -->
-
-    <section class="home-section final-cta-section">
-
-        <div class="container">
-
-            <div class="final-cta-card">
-
-                <div class="cta-decoration cta-decoration-one"></div>
-                <div class="cta-decoration cta-decoration-two"></div>
-
-                <div class="cta-content">
-
-                    <span class="section-eyebrow">
-                        START TODAY
-                    </span>
-
-                    <h2>
-                        Your preparation starts with the next question.
-                    </h2>
-
-                    <p>
-                        Build consistency, understand your performance
-                        and keep moving closer to your JAMB goal.
-                    </p>
-
-
-                    {% if request.user.is_authenticated %}
+                    {% if user.is_authenticated %}
 
                         <a
-                            href="{% url 'practice_setup' %}"
-                            class="home-button home-button-white"
+                            href="{% url 'student_dashboard' %}"
+                            class="button large"
                         >
-                            Start Practising
-                            <span>→</span>
+                            View my progress →
                         </a>
 
                     {% else %}
 
                         <a
                             href="{% url 'register' %}"
-                            class="home-button home-button-white"
+                            class="button large"
                         >
-                            Create Your Account
-                            <span>→</span>
+                            Build my preparation
                         </a>
 
                     {% endif %}
@@ -596,10 +659,232 @@
 
             </div>
 
+
+            <div class="progress-stats">
+
+                <div class="progress-stat">
+
+                    <div class="progress-stat-value">
+                        0
+                    </div>
+
+                    <div class="progress-stat-label">
+                        Questions practised
+                    </div>
+
+                </div>
+
+
+                <div class="progress-stat">
+
+                    <div class="progress-stat-value">
+                        —
+                    </div>
+
+                    <div class="progress-stat-label">
+                        Accuracy
+                    </div>
+
+                </div>
+
+
+                <div class="progress-stat">
+
+                    <div class="progress-stat-value">
+                        —
+                    </div>
+
+                    <div class="progress-stat-label">
+                        Strong subjects
+                    </div>
+
+                </div>
+
+
+                <div class="progress-stat">
+
+                    <div class="progress-stat-value">
+                        —
+                    </div>
+
+                    <div class="progress-stat-label">
+                        Weak topics
+                    </div>
+
+                </div>
+
+            </div>
+
         </div>
 
-    </section>
+    </div>
 
-</div>
+</section>
+
+
+
+<!-- =========================================================
+     ERUDPEAK AI
+     ========================================================= -->
+
+<section
+    class="section"
+    id="ai"
+>
+
+    <div class="container">
+
+        <div class="ai-section">
+
+
+            <div>
+
+                <div class="ai-mark">
+                    ✦
+                </div>
+
+                <div class="section-kicker">
+                    Coming to ERUDPEAK
+                </div>
+
+                <h2>
+                    Don't just get
+                    the answer.
+                    Understand it.
+                </h2>
+
+                <p>
+                    ERUDPEAK AI will eventually help students
+                    understand difficult questions, identify
+                    weak areas and build better study routines.
+                </p>
+
+            </div>
+
+
+            <div class="ai-list">
+
+                <div class="ai-list-item">
+
+                    <div class="ai-list-number">
+                        01
+                    </div>
+
+                    <div class="ai-list-text">
+                        Explain difficult questions clearly
+                    </div>
+
+                </div>
+
+
+                <div class="ai-list-item">
+
+                    <div class="ai-list-number">
+                        02
+                    </div>
+
+                    <div class="ai-list-text">
+                        Find the topics you need to improve
+                    </div>
+
+                </div>
+
+
+                <div class="ai-list-item">
+
+                    <div class="ai-list-number">
+                        03
+                    </div>
+
+                    <div class="ai-list-text">
+                        Recommend what you should practise next
+                    </div>
+
+                </div>
+
+
+                <div class="ai-list-item">
+
+                    <div class="ai-list-number">
+                        04
+                    </div>
+
+                    <div class="ai-list-text">
+                        Build a smarter study plan around your progress
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+
+<!-- =========================================================
+     FINAL CTA
+     ========================================================= -->
+
+<section class="final-cta">
+
+    <div class="container">
+
+        <h2>
+            Prepare.<br>
+            Practice.<br>
+            Reach your peak.
+        </h2>
+
+        <p>
+            Start building better exam preparation
+            with ERUDPEAK.
+        </p>
+
+        <div class="final-cta-actions">
+
+            {% if user.is_authenticated %}
+
+                <a
+                    href="{% url 'practice_setup' %}"
+                    class="button primary large"
+                >
+                    Start practising →
+                </a>
+
+                <a
+                    href="{% url 'student_dashboard' %}"
+                    class="button secondary large"
+                >
+                    Open dashboard
+                </a>
+
+            {% else %}
+
+                <a
+                    href="{% url 'register' %}"
+                    class="button primary large"
+                >
+                    Get started →
+                </a>
+
+                <a
+                    href="{% url 'student_login' %}"
+                    class="button secondary large"
+                >
+                    I already have an account
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</section>
+
 
 {% endblock %}
